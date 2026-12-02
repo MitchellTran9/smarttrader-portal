@@ -28,16 +28,20 @@ const CURATED_TOPIC_IMAGES = {
 function extractFeaturedImage(props, page) {
   const slug = (props.Slug?.rich_text?.[0]?.plain_text || page?.id || '').trim();
 
-  // 1. TOP PRIORITY: Custom rendered cover image matching exact article title
+  // 1. TOP PRIORITY: Custom rendered cover image matching exact article title (prefer WebP)
   if (slug) {
     try {
-      const localImagePath = path.join(process.cwd(), 'public', 'images', 'articles', `${slug}.jpg`);
-      if (fs.existsSync(localImagePath)) {
-        return `/images/articles/${slug}.jpg`;
-      }
-      const localFolderCover = path.join(process.cwd(), 'public', 'images', 'articles', slug, 'cover.jpg');
-      if (fs.existsSync(localFolderCover)) {
-        return `/images/articles/${slug}/cover.jpg`;
+      const candidates = [
+        `/images/articles/${slug}/cover.webp`,
+        `/images/articles/${slug}.webp`,
+        `/images/articles/${slug}/cover.jpg`,
+        `/images/articles/${slug}.jpg`
+      ];
+      for (const rel of candidates) {
+        const localCheck = path.join(process.cwd(), 'public', rel.replace(/^\//, ''));
+        if (fs.existsSync(localCheck)) {
+          return rel;
+        }
       }
     } catch (e) {
       // Fallback
