@@ -4,9 +4,9 @@
   "description": "Smart Trader VIP - AI Resources, Automation & Institutional Bot Trading Portal",
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro build",
+    "dev": "node scripts/gen-image-manifest.mjs && astro dev",
+    "start": "node scripts/gen-image-manifest.mjs && astro dev",
+    "build": "node scripts/gen-image-manifest.mjs && astro build",
     "preview": "astro preview"
   },
   "dependencies": {

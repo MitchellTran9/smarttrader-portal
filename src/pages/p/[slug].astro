@@ -1,6 +1,11 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { getPublishedArticles, getArticleBySlug, renderBlockToHtml } from '../../lib/notion.js';
+import {
+  getPublishedArticles,
+  getArticleBySlug,
+  renderBlockToHtml,
+  estimateReadingTimeMinutes
+} from '../../lib/notion.js';
 
 export async function getStaticPaths() {
   const articles = await getPublishedArticles();
@@ -18,11 +23,14 @@ export async function getStaticPaths() {
 }
 
 const { slug } = Astro.params;
-const article = await getArticleBySlug(slug);
+const { articleSummary } = Astro.props;
+const article = await getArticleBySlug(slug, articleSummary);
 
 if (!article) {
-  return Astro.redirect('/404');
+  throw new Error(`[Build Guard] Failed to load article content for slug: ${slug}`);
 }
+
+const readingMinutes = estimateReadingTimeMinutes(article.blocks);
 ---
 
 <Layout
@@ -57,7 +65,7 @@ if (!article) {
           <div class="flex flex-wrap items-center text-xs text-slate-400 gap-x-4 gap-y-2">
             <span>📅 Published: {article.date || "Today"}</span>
             <span>•</span>
-            <span>⏱️ Read Time: 5 min</span>
+            <span>⏱️ Read Time: {readingMinutes} min</span>
             <span>•</span>
             <span class="text-emerald-400 font-semibold">Author: Smart Trader VIP Quantitative Desk</span>
           </div>

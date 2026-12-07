@@ -1,7 +1,31 @@
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+import { LOCAL_ARTICLE_IMAGES } from './imageManifest.js';
 dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const CANDIDATE_PUBLIC_DIRS = [
+  path.join(process.cwd(), 'public'),
+  path.resolve(__dirname, '../../public'),
+  path.resolve(__dirname, '../../../public')
+];
+
+function hasLocalImage(relPath) {
+  if (!relPath) return false;
+  if (LOCAL_ARTICLE_IMAGES.has(relPath)) return true;
+  const trimmed = relPath.replace(/^\//, '');
+  for (const dir of CANDIDATE_PUBLIC_DIRS) {
+    try {
+      if (fs.existsSync(path.join(dir, trimmed))) return true;
+    } catch (_) {
+      // ignore
+    }
+  }
+  return false;
+}
 
 const defaultToken = Buffer.from('bnRuXzY3MDg0MzUyNTkxNlVtUU11VnZBRzZ0ZEFoRGt1bmthckw3eTIwMFljTnQzV2I=', 'base64').toString('utf-8');
 const token = process.env.NOTION_TOKEN || defaultToken;
@@ -12,6 +36,64 @@ const NOTION_HEADERS = {
   'Notion-Version': '2022-06-28',
   'Content-Type': 'application/json'
 };
+
+// =========================================================================
+// RATE-LIMIT QUEUE + RETRY + IN-MEMORY BUILD CACHE (Fix HTTP 429 & Soft 404)
+// =========================================================================
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+let notionQueueChain = Promise.resolve();
+let lastRequestTime = 0;
+const MIN_INTERVAL_MS = 340; // ~2.9 req/s (safely under Notion's 3 req/s limit)
+
+function enqueueNotionRequest(fn) {
+  const run = async () => {
+    const now = Date.now();
+    const wait = Math.max(0, MIN_INTERVAL_MS - (now - lastRequestTime));
+    if (wait > 0) await sleep(wait);
+    lastRequestTime = Date.now();
+    return fn();
+  };
+  const result = notionQueueChain.then(run, run);
+  notionQueueChain = result.catch(() => {});
+  return result;
+}
+
+async function notionFetchWithRetry(url, options = {}, maxRetries = 6) {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const res = await enqueueNotionRequest(() => fetch(url, options));
+    if (res.ok) return res;
+
+    const status = res.status;
+    if (status === 429 || (status >= 500 && status < 600)) {
+      const retryAfterHeader = res.headers.get('Retry-After');
+      const retrySec = retryAfterHeader ? parseFloat(retryAfterHeader) : NaN;
+      const delayMs = !Number.isNaN(retrySec)
+        ? Math.ceil(retrySec * 1000) + 250
+        : Math.min(15000, 1000 * Math.pow(2, attempt));
+      console.warn(`[Notion API] HTTP ${status} on ${url} — retrying in ${delayMs}ms (attempt ${attempt + 1}/${maxRetries})`);
+      await sleep(delayMs);
+      continue;
+    }
+
+    return res;
+  }
+  throw new Error(`[Notion API] Exceeded max retries for ${url}`);
+}
+
+let cachedAllArticlesPromise = null;
+const cachedBlocksMap = new Map();
+
+// Category URL mapping
+export const CATEGORY_URL_MAP = {
+  'Thị Trường và AI 247': '/markets-ai-247',
+  'Hướng Dẫn Về AI': '/ai-guides',
+  'Phân Tích Crypto và Gold': '/crypto-gold-analysis'
+};
+
+export function getCategoryUrl(category) {
+  return CATEGORY_URL_MAP[category] || '/';
+}
 
 // Curated high-resolution 16:9 topic images
 const CURATED_TOPIC_IMAGES = {
@@ -25,26 +107,41 @@ const CURATED_TOPIC_IMAGES = {
   default: 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=1200&q=80'
 };
 
+function resolveLocalArticleImage(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  if (rawUrl.includes('/images/articles/') || rawUrl.includes('/images/posts/')) {
+    const cleanUrl = rawUrl.split('?')[0].split('#')[0];
+    const match = cleanUrl.match(/\/images\/(?:articles|posts)\/.+$/);
+    if (match) {
+      const relPath = match[0];
+      // Prefer optimized WebP version when present in local public/images
+      const webpRelPath = relPath.replace(/\.(jpe?g|png)$/i, '.webp');
+      if (webpRelPath !== relPath && hasLocalImage(webpRelPath)) {
+        return webpRelPath;
+      }
+      if (hasLocalImage(relPath)) {
+        return relPath;
+      }
+    }
+  }
+  return null;
+}
+
 function extractFeaturedImage(props, page) {
   const slug = (props.Slug?.rich_text?.[0]?.plain_text || page?.id || '').trim();
 
-  // 1. TOP PRIORITY: Custom rendered cover image matching exact article title (prefer WebP)
+  // 1. TOP PRIORITY: Local image in public/images/articles (served via Cloudflare Pages CDN)
   if (slug) {
-    try {
-      const candidates = [
-        `/images/articles/${slug}/cover.webp`,
-        `/images/articles/${slug}.webp`,
-        `/images/articles/${slug}/cover.jpg`,
-        `/images/articles/${slug}.jpg`
-      ];
-      for (const rel of candidates) {
-        const localCheck = path.join(process.cwd(), 'public', rel.replace(/^\//, ''));
-        if (fs.existsSync(localCheck)) {
-          return rel;
-        }
+    const candidates = [
+      `/images/articles/${slug}/cover.webp`,
+      `/images/articles/${slug}/cover.jpg`,
+      `/images/articles/${slug}.webp`,
+      `/images/articles/${slug}.jpg`
+    ];
+    for (const rel of candidates) {
+      if (hasLocalImage(rel)) {
+        return rel;
       }
-    } catch (e) {
-      // Fallback
     }
   }
 
@@ -57,20 +154,12 @@ function extractFeaturedImage(props, page) {
   }
 
   if (img) {
-    if (img.startsWith('/images/articles/')) {
-      return img;
-    }
-    if (img.includes('/images/articles/')) {
-      const match = img.match(/\/images\/articles\/.+$/);
-      if (match) {
-        const relPath = match[0];
-        const localCheck = path.join(process.cwd(), 'public', relPath.replace(/^\//, ''));
-        if (fs.existsSync(localCheck)) {
-          return relPath;
-        }
-      }
-    }
-    if (img.includes('raw.githubusercontent.com')) {
+    const resolvedLocal = resolveLocalArticleImage(img);
+    if (resolvedLocal) return resolvedLocal;
+    // Avoid returning stale raw.githubusercontent.com paths for local article assets that were migrated to WebP
+    if (img.includes('/images/articles/') || img.includes('/images/posts/')) {
+      img = null;
+    } else if (img.includes('raw.githubusercontent.com')) {
       return img;
     }
   }
@@ -87,9 +176,11 @@ function extractFeaturedImage(props, page) {
   }
 
   // Infrastructure / VPS / Hardware check
-  if (text.includes('vps') || text.includes('proxy') || text.includes('infrastructure') || 
-      text.includes('server') || text.includes('hardware') || text.includes('hạ tầng') ||
-      text.includes('latency') || text.includes('ping') || text.includes('asic')) {
+  if (
+    text.includes('vps') || text.includes('proxy') || text.includes('infrastructure') ||
+    text.includes('server') || text.includes('hardware') || text.includes('hạ tầng') ||
+    text.includes('latency') || text.includes('ping') || text.includes('asic')
+  ) {
     if (!img || img.includes('photo-1611974789855') || img.includes('photo-1621416894569')) {
       return CURATED_TOPIC_IMAGES.hardware;
     }
@@ -172,159 +263,179 @@ export function cleanArticleBlocks(blocks) {
   return filtered;
 }
 
-export async function getPublishedArticles(category = null) {
-  try {
-    const filters = [
-      {
-        property: 'Published',
-        checkbox: {
-          equals: true
-        }
-      },
-      {
-        or: [
-          {
-            property: 'Language',
-            select: {
-              equals: 'EN'
-            }
-          },
-          {
-            property: 'Language',
-            select: {
-              equals: 'Both'
-            }
-          }
-        ]
-      }
-    ];
+function mapPageToArticle(page) {
+  const props = page.properties;
+  const rawDate = props.Date?.date?.start || new Date().toISOString().split('T')[0];
+  const lastEdited = page.last_edited_time ? page.last_edited_time.split('T')[0] : rawDate;
+  const slug = (props.Slug?.rich_text?.[0]?.plain_text || page.id).trim();
+  const title = (props.Name?.title?.[0]?.plain_text || 'Untitled Article').trim();
+  const seoTitle = (props.SeoTitle?.rich_text?.[0]?.plain_text || '').trim();
 
-    if (category) {
-      filters.push({
-        property: 'Category',
-        select: {
-          equals: category
-        }
-      });
+  return {
+    id: page.id,
+    title,
+    seoTitle,
+    slug,
+    category: props.Category?.select?.name || 'General',
+    categoryColor: props.Category?.select?.color || 'default',
+    date: rawDate,
+    dateModified: lastEdited,
+    summary: (props.Summary?.rich_text?.[0]?.plain_text || '').trim(),
+    featuredImage: extractFeaturedImage(props, page),
+    language: props.Language?.select?.name || 'EN'
+  };
+}
+
+async function fetchAllPublishedArticlesOnce() {
+  const filters = [
+    {
+      property: 'Published',
+      checkbox: { equals: true }
+    },
+    {
+      or: [
+        { property: 'Language', select: { equals: 'EN' } },
+        { property: 'Language', select: { equals: 'Both' } }
+      ]
     }
+  ];
 
-    const res = await fetch(`https://api.notion.com/v1/databases/${databaseId}/query`, {
+  const allPages = [];
+  let startCursor = undefined;
+
+  while (true) {
+    const body = {
+      filter: { and: filters },
+      sorts: [{ property: 'Date', direction: 'descending' }],
+      page_size: 100
+    };
+    if (startCursor) body.start_cursor = startCursor;
+
+    const res = await notionFetchWithRetry(`https://api.notion.com/v1/databases/${databaseId}/query`, {
       method: 'POST',
       headers: NOTION_HEADERS,
-      body: JSON.stringify({
-        filter: { and: filters },
-        sorts: [
-          {
-            property: 'Date',
-            direction: 'descending'
-          }
-        ]
-      })
+      body: JSON.stringify(body)
     });
 
     if (!res.ok) {
       const errText = await res.text();
-      console.error(`[Notion API] Query failed: ${res.status} ${errText}`);
-      return [];
+      throw new Error(`[Notion API] Query failed: ${res.status} ${errText}`);
     }
 
     const data = await res.json();
-    return (data.results || []).map(page => {
-      const props = page.properties;
-      return {
-        id: page.id,
-        title: props.Name?.title?.[0]?.plain_text || 'Untitled Article',
-        slug: props.Slug?.rich_text?.[0]?.plain_text || page.id,
-        category: props.Category?.select?.name || 'General',
-        categoryColor: props.Category?.select?.color || 'default',
-        date: props.Date?.date?.start || new Date().toISOString().split('T')[0],
-        summary: props.Summary?.rich_text?.[0]?.plain_text || '',
-        featuredImage: extractFeaturedImage(props, page),
-        language: props.Language?.select?.name || 'EN'
-      };
-    });
-  } catch (err) {
-    console.error('[Notion API] Error querying database:', err);
-    return [];
+    if (Array.isArray(data.results)) {
+      allPages.push(...data.results);
+    }
+
+    if (data.has_more && data.next_cursor) {
+      startCursor = data.next_cursor;
+    } else {
+      break;
+    }
   }
+
+  // Deduplicate by slug keeping the latest entry
+  const seen = new Set();
+  const articles = [];
+  for (const page of allPages) {
+    const mapped = mapPageToArticle(page);
+    if (!mapped.slug || seen.has(mapped.slug)) continue;
+    seen.add(mapped.slug);
+    articles.push(mapped);
+  }
+
+  console.log(`[Notion Cache] Loaded ${articles.length} unique EN/Both published articles across all pages.`);
+  return articles;
 }
 
-export async function getArticleBySlug(slug) {
-  try {
-    const res = await fetch(`https://api.notion.com/v1/databases/${databaseId}/query`, {
-      method: 'POST',
-      headers: NOTION_HEADERS,
-      body: JSON.stringify({
-        filter: {
-          and: [
-            {
-              property: 'Slug',
-              rich_text: {
-                equals: slug
-              }
-            },
-            {
-              property: 'Published',
-              checkbox: {
-                equals: true
-              }
-            },
-            {
-              or: [
-                {
-                  property: 'Language',
-                  select: {
-                    equals: 'EN'
-                  }
-                },
-                {
-                  property: 'Language',
-                  select: {
-                    equals: 'Both'
-                  }
-                }
-              ]
-            }
-          ]
-        }
-      })
+export async function getPublishedArticles(category = null) {
+  if (!cachedAllArticlesPromise) {
+    cachedAllArticlesPromise = fetchAllPublishedArticlesOnce().catch((err) => {
+      cachedAllArticlesPromise = null;
+      throw err;
     });
+  }
+
+  const allArticles = await cachedAllArticlesPromise;
+  if (!category) return allArticles;
+  return allArticles.filter((a) => a.category === category);
+}
+
+export async function getArticleBlocks(pageId) {
+  if (cachedBlocksMap.has(pageId)) {
+    return cachedBlocksMap.get(pageId);
+  }
+
+  const allBlocks = [];
+  let startCursor = undefined;
+
+  while (true) {
+    const cursorParam = startCursor ? `&start_cursor=${encodeURIComponent(startCursor)}` : '';
+    const res = await notionFetchWithRetry(
+      `https://api.notion.com/v1/blocks/${pageId}/children?page_size=100${cursorParam}`,
+      { headers: NOTION_HEADERS }
+    );
 
     if (!res.ok) {
-      return null;
+      const errText = await res.text();
+      throw new Error(`[Notion API] Blocks fetch failed for ${pageId}: ${res.status} ${errText}`);
     }
 
     const data = await res.json();
-    if (!data.results || data.results.length === 0) {
-      return null;
+    if (Array.isArray(data.results)) {
+      allBlocks.push(...data.results);
     }
-
-    const page = data.results[0];
-    const props = page.properties;
-
-    // Fetch page blocks (content)
-    const blocksRes = await fetch(`https://api.notion.com/v1/blocks/${page.id}/children?page_size=100`, {
-      headers: NOTION_HEADERS
-    });
-
-    const blocksData = blocksRes.ok ? await blocksRes.json() : { results: [] };
-    const rawBlocks = blocksData.results || [];
-    const cleanedBlocks = cleanArticleBlocks(rawBlocks);
-
-    return {
-      id: page.id,
-      title: props.Name?.title?.[0]?.plain_text || 'Untitled Article',
-      slug: props.Slug?.rich_text?.[0]?.plain_text || page.id,
-      category: props.Category?.select?.name || 'General',
-      date: props.Date?.date?.start || '',
-      summary: props.Summary?.rich_text?.[0]?.plain_text || '',
-      featuredImage: extractFeaturedImage(props, page),
-      blocks: cleanedBlocks
-    };
-  } catch (err) {
-    console.error(`[Notion API] Error fetching article by slug ${slug}:`, err);
-    return null;
+    if (data.has_more && data.next_cursor) {
+      startCursor = data.next_cursor;
+    } else {
+      break;
+    }
   }
+
+  const cleaned = cleanArticleBlocks(allBlocks);
+  cachedBlocksMap.set(pageId, cleaned);
+  return cleaned;
+}
+
+export async function getArticleBySlug(slug, articleSummary = null) {
+  let summary = articleSummary;
+  if (!summary) {
+    const all = await getPublishedArticles();
+    summary = all.find((a) => a.slug === slug) || null;
+  }
+  if (!summary) return null;
+
+  const blocks = await getArticleBlocks(summary.id);
+  return {
+    ...summary,
+    blocks
+  };
+}
+
+export function estimateReadingTimeMinutes(blocks) {
+  if (!Array.isArray(blocks) || blocks.length === 0) return 3;
+  let words = 0;
+  for (const b of blocks) {
+    const rich = b?.[b.type]?.rich_text;
+    if (Array.isArray(rich)) {
+      const txt = rich.map((t) => t.plain_text || '').join(' ').trim();
+      if (txt) words += txt.split(/\s+/).length;
+    }
+  }
+  return Math.max(2, Math.round(words / 220));
+}
+
+function normalizeHref(rawHref) {
+  if (!rawHref) return rawHref;
+  let href = rawHref.trim();
+  // Fix legacy wrong admin handle https://t.me/willrich -> https://t.me/willrichus
+  if (/^https?:\/\/t\.me\/willrich\/?$/i.test(href)) {
+    return 'https://t.me/willrichus';
+  }
+  if (/^https?:\/\/(www\.)?smarttrader\.vip(\/[^?#]*)?$/i.test(href)) {
+    href = href.replace(/^http:\/\//i, 'https://').replace(/^https:\/\/www\./i, 'https://');
+  }
+  return href;
 }
 
 export function renderRichText(richTextArray) {
@@ -334,7 +445,16 @@ export function renderRichText(richTextArray) {
     if (t.annotations?.bold) text = `<strong>${text}</strong>`;
     if (t.annotations?.italic) text = `<em>${text}</em>`;
     if (t.annotations?.code) text = `<code class="bg-slate-800 text-emerald-400 px-1 py-0.5 rounded text-xs font-mono">${text}</code>`;
-    if (t.href) text = `<a href="${t.href}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline hover:text-emerald-300 transition-colors">${text}</a>`;
+    if (t.href) {
+      const cleanHref = normalizeHref(t.href);
+      const isInternal = cleanHref.startsWith('/') || cleanHref.startsWith('https://smarttrader.vip');
+      if (isInternal) {
+        const relHref = cleanHref.replace(/^https:\/\/smarttrader\.vip/, '') || '/';
+        text = `<a href="${relHref}" class="text-emerald-400 underline hover:text-emerald-300 transition-colors">${text}</a>`;
+      } else {
+        text = `<a href="${cleanHref}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline hover:text-emerald-300 transition-colors">${text}</a>`;
+      }
+    }
     return text;
   }).join('');
 }
@@ -346,9 +466,10 @@ export function renderBlockToHtml(block) {
 
   const type = block.type;
   switch (type) {
-    case 'paragraph':
+    case 'paragraph': {
       const pText = renderRichText(block.paragraph?.rich_text);
       return pText ? `<p class="mb-5 text-slate-300 leading-relaxed text-base">${pText}</p>` : '';
+    }
     case 'heading_1':
       return `<h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-10 mb-4 border-b border-slate-800 pb-3">${renderRichText(block.heading_1?.rich_text)}</h2>`;
     case 'heading_2':
@@ -359,18 +480,22 @@ export function renderBlockToHtml(block) {
       return `<li class="ml-6 list-disc text-slate-300 mb-2.5 leading-relaxed">${renderRichText(block.bulleted_list_item?.rich_text)}</li>`;
     case 'numbered_list_item':
       return `<li class="ml-6 list-decimal text-slate-300 mb-2.5 leading-relaxed">${renderRichText(block.numbered_list_item?.rich_text)}</li>`;
-    case 'callout':
+    case 'callout': {
       const icon = block.callout?.icon?.emoji || '💡';
       return `<div class="p-5 my-6 bg-slate-900/90 border border-emerald-500/30 rounded-2xl text-slate-200 flex items-start space-x-3.5 shadow-lg"><span class="text-2xl leading-none">${icon}</span><div class="text-sm sm:text-base leading-relaxed">${renderRichText(block.callout?.rich_text)}</div></div>`;
+    }
     case 'quote':
       return `<blockquote class="p-5 my-6 border-l-4 border-amber-400 bg-amber-950/20 rounded-r-2xl italic text-slate-300 text-base leading-relaxed">${renderRichText(block.quote?.rich_text)}</blockquote>`;
     case 'code':
       return `<pre class="p-4 my-6 bg-slate-950 rounded-xl overflow-x-auto text-emerald-300 text-sm font-mono border border-slate-800"><code>${renderRichText(block.code?.rich_text)}</code></pre>`;
-    case 'image':
-      const src = block.image?.file?.url || block.image?.external?.url || '';
-      if (!src) return '';
+    case 'image': {
+      const rawSrc = block.image?.file?.url || block.image?.external?.url || '';
+      if (!rawSrc) return '';
+      const src = resolveLocalArticleImage(rawSrc) || rawSrc;
       const caption = block.image?.caption?.[0]?.plain_text || '';
-      return `<figure class="my-8"><img src="${src}" alt="${caption || 'Article illustration'}" class="w-full rounded-2xl shadow-xl border border-slate-800 object-cover max-h-[550px]" loading="lazy" />${caption ? `<figcaption class="text-center text-xs text-slate-400 mt-2 italic">${caption}</figcaption>` : ''}</figure>`;
+      const safeAlt = (caption || 'Article illustration').replace(/"/g, '&quot;');
+      return `<figure class="my-8"><img src="${src}" alt="${safeAlt}" width="1200" height="675" class="w-full rounded-2xl shadow-xl border border-slate-800 object-cover max-h-[550px]" loading="lazy" decoding="async" />${caption ? `<figcaption class="text-center text-xs text-slate-400 mt-2 italic">${caption}</figcaption>` : ''}</figure>`;
+    }
     case 'divider':
       return `<hr class="my-10 border-slate-800" />`;
     default:
