@@ -207,6 +207,8 @@ export const LOCAL_ARTICLE_IMAGES = new Set([
   "/images/articles/cheap-google-one-m365-mmo-storage/cover.jpg",
   "/images/articles/cheap-google-one-m365-mmo-storage/section_1.jpg",
   "/images/articles/cheap-google-one-m365-mmo-storage/section_2.jpg",
+  "/images/articles/chi-phi-api-tro-ly-ai-tang-phi-ma-doanh-nghiep/section_1.webp",
+  "/images/articles/chi-phi-api-tro-ly-ai-tang-phi-ma-doanh-nghiep/section_2.webp",
   "/images/articles/chi-phi-suy-luan-ai-giam-soc-70-ap-luc-tang-truong/section_1.webp",
   "/images/articles/chi-phi-suy-luan-ai-giam-soc-70-ap-luc-tang-truong/section_2.webp",
   "/images/articles/chien-luoc-bat-vung-thanh-khoan-vang-xauusd.jpg",
