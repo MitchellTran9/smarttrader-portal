@@ -490,6 +490,8 @@ export const LOCAL_ARTICLE_IMAGES = new Set([
   "/images/articles/manus-ai-genspark-mmo-marketing-automation/cover.jpg",
   "/images/articles/manus-ai-genspark-mmo-marketing-automation/section_2.jpg",
   "/images/articles/market-pulse-gold-ai-breakthroughs.jpg",
+  "/images/articles/market-pulse-gold-ai-breakthroughs.webp",
+  "/images/articles/market-pulse-gold-ai-breakthroughs/cover.webp",
   "/images/articles/mastering-block-reading-technical-optimization.jpg",
   "/images/articles/mastering-block-reading-technical-optimization/cover.jpg",
   "/images/articles/mastering-block-reading-technical-optimization/section_2.jpg",
