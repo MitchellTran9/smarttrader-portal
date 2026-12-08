@@ -682,6 +682,8 @@ export const LOCAL_ARTICLE_IMAGES = new Set([
   "/images/articles/signal-cam-chup-man-hinh-doi-pho-ai-nvidia-doi-mat/cover.jpg",
   "/images/articles/signal-cam-chup-man-hinh-doi-pho-ai-nvidia-doi-mat/section_1.webp",
   "/images/articles/smc-liquidity-hunt-order-block-strategy.jpg",
+  "/images/articles/smc-liquidity-hunt-order-block-strategy.webp",
+  "/images/articles/smc-liquidity-hunt-order-block-strategy/cover.webp",
   "/images/articles/so-sanh-claude-3-5-sonnet-vs-deepseek-r1-vs-chatgp.jpg",
   "/images/articles/so-sanh-claude-3-5-sonnet-vs-deepseek-r1-vs-chatgp/cover.jpg",
   "/images/articles/so-sanh-openai-o1-vs-deepseek-r1-vs-claude-3-5-son.jpg",
