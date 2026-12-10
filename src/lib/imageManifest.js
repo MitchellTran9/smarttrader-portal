@@ -348,6 +348,7 @@ export const LOCAL_ARTICLE_IMAGES = new Set([
   "/images/articles/ung-dung-chi-so-z-score-de-do-luong-do-lech-tuong/cover.webp",
   "/images/articles/ung-dung-chi-so-z-score-de-do-luong-do-lech-tuong/section_1.webp",
   "/images/articles/ung-dung-chi-so-z-score-de-do-luong-do-lech-tuong/section_2.webp",
+  "/images/articles/ung-dung-mo-phong-monte-carlo-va-ty-le-sharpe.webp",
   "/images/articles/ung-dung-mo-phong-monte-carlo-va-ty-le-sharpe/cover.webp",
   "/images/articles/ung-dung-mo-phong-monte-carlo-va-ty-le-sharpe/section_1.webp",
   "/images/articles/ung-dung-mo-phong-monte-carlo-va-ty-le-sharpe/section_2.webp",
