@@ -3,12 +3,14 @@ import Layout from '../../layouts/Layout.astro';
 import {
   getPublishedArticles,
   getArticleBySlug,
+  getCategoryUrl,
+  getCategoryLabel,
   renderBlockToHtml,
   estimateReadingTimeMinutes
 } from '../../lib/notion.js';
 
 export async function getStaticPaths() {
-  const articles = await getPublishedArticles();
+  const articles = await getPublishedArticles(null, 'EN');
   const seen = new Set();
   return articles
     .filter((art) => {
@@ -16,112 +18,238 @@ export async function getStaticPaths() {
       seen.add(art.slug);
       return true;
     })
-    .map((art) => ({
-      params: { slug: art.slug },
-      props: { articleSummary: art }
-    }));
+    .map((art) => {
+      const sameCategory = articles.filter((a) => a.slug !== art.slug && a.category === art.category);
+      const others = articles.filter((a) => a.slug !== art.slug && a.category !== art.category);
+      const related = [...sameCategory, ...others].slice(0, 3);
+      return {
+        params: { slug: art.slug },
+        props: { articleSummary: art, relatedArticles: related }
+      };
+    });
 }
 
 const { slug } = Astro.params;
-const { articleSummary } = Astro.props;
-const article = await getArticleBySlug(slug, articleSummary);
+const { articleSummary, relatedArticles = [] } = Astro.props;
+const article = await getArticleBySlug(slug, articleSummary, 'EN');
 
 if (!article) {
-  throw new Error(`[Build Guard] Failed to load article content for slug: ${slug}`);
+  throw new Error(`[Build Guard] Failed to load EN article content for slug: ${slug}`);
 }
 
+const categoryUrl = getCategoryUrl(article.category, 'EN');
+const categoryLabel = getCategoryLabel(article.category, 'EN');
 const readingMinutes = estimateReadingTimeMinutes(article.blocks);
+const alternateUrl = article.alternateSlug
+  ? `/vi/p/${article.alternateSlug}/`
+  : getCategoryUrl(article.category, 'VI');
+const emitHreflang = Boolean(article.alternateSlug);
+
+function buildSeoTitle(rawTitle: string, customSeoTitle: string) {
+  const suffix = ' | Smart Trader VIP';
+  const maxCoreLen = 46;
+  const source = (customSeoTitle || rawTitle || '').trim();
+  if (source.length <= maxCoreLen) return `${source}${suffix}`;
+  const trimmed = source.slice(0, maxCoreLen);
+  const lastSpace = trimmed.lastIndexOf(' ');
+  const cleanCore = (lastSpace > 24 ? trimmed.slice(0, lastSpace) : trimmed).replace(/[\s:\-–|,]+$/, '');
+  return `${cleanCore}${suffix}`;
+}
+
+const pageTitle = buildSeoTitle(article.title, article.seoTitle);
+const canonicalArticleUrl = `https://smarttrader.vip/p/${article.slug}/`;
+const absoluteImage = article.featuredImage
+  ? (article.featuredImage.startsWith('http') ? article.featuredImage : `https://smarttrader.vip${article.featuredImage}`)
+  : 'https://smarttrader.vip/banner.jpg';
+const datePublishedIso = article.date ? `${article.date}T08:00:00+00:00` : new Date().toISOString();
+const dateModifiedIso = article.dateModified ? `${article.dateModified}T08:00:00+00:00` : datePublishedIso;
+
+const isComparisonOrReview = /\bvs\b|compare|comparison|review|top\b/i.test(article.title || '');
+
+const articleJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': `${canonicalArticleUrl}#article`,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonicalArticleUrl
+    },
+    headline: article.title,
+    description: article.summary || article.title,
+    image: [absoluteImage],
+    datePublished: datePublishedIso,
+    dateModified: dateModifiedIso,
+    inLanguage: 'en-US',
+    author: {
+      '@type': 'Organization',
+      name: 'Mitch Capital Global',
+      alternateName: 'MCGCHANNEL',
+      url: 'https://smarttrader.vip/about/#author',
+      sameAs: [
+        'https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041',
+        'https://t.me/channelmcg'
+      ]
+    },
+    publisher: {
+      '@type': 'Organization',
+      '@id': 'https://smarttrader.vip/#organization',
+      name: 'Smart Trader VIP',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://smarttrader.vip/banner.jpg'
+      }
+    }
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://smarttrader.vip/' },
+      { '@type': 'ListItem', position: 2, name: categoryLabel, item: `https://smarttrader.vip${categoryUrl}` },
+      { '@type': 'ListItem', position: 3, name: article.title, item: canonicalArticleUrl }
+    ]
+  }
+];
 ---
 
 <Layout
-  title={`${article.title} | Smart Trader VIP`}
+  lang="en"
+  alternateUrl={alternateUrl}
+  emitHreflang={emitHreflang}
+  ogType="article"
+  title={pageTitle}
   description={article.summary || article.title}
-  image={article.featuredImage || "/banner.jpg"}
-  activeNav={article.category}
+  image={article.featuredImage || '/banner.jpg'}
+  activeNav={categoryLabel}
+  jsonLd={articleJsonLd}
 >
+  <Fragment slot="head">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <meta property="article:published_time" content={datePublishedIso} />
+    <meta property="article:modified_time" content={dateModifiedIso} />
+  </Fragment>
+
   <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
     <!-- Breadcrumb -->
-    <nav class="flex items-center space-x-2 text-xs text-slate-400 mb-8">
-      <a href="/" class="hover:text-emerald-400 transition-colors">Home</a>
+    <nav aria-label="Breadcrumb" class="flex items-center space-x-2 text-xs text-slate-400 mb-8">
+      <a href="/" class="hover:text-amber-400 transition-colors">Home</a>
       <span>/</span>
-      <span class="text-emerald-400 font-medium">{article.category}</span>
+      <a href={categoryUrl} class="text-amber-400 font-medium hover:underline">{categoryLabel}</a>
       <span>/</span>
-      <span class="text-slate-500 truncate max-w-[280px] sm:max-w-md">{article.title}</span>
+      <span class="text-slate-500 truncate max-w-[240px] sm:max-w-md">{article.title}</span>
     </nav>
 
-    <!-- Main Grid: 2/3 Article Content + 1/3 Conversion Sidebar -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-
-      <!-- LEFT COLUMN: ARTICLE (lg:col-span-8) -->
+      <!-- LEFT ARTICLE COLUMN -->
       <article class="lg:col-span-8">
-        <!-- Header -->
         <header class="mb-8 pb-8 border-b border-slate-800">
-          <div class="inline-block px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-800/80 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-4">
-            {article.category}
+          <div class="inline-block px-3 py-1 rounded-full bg-amber-950/80 border border-amber-800/80 text-amber-400 text-xs font-bold uppercase tracking-wider mb-4">
+            {categoryLabel}
           </div>
           <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight mb-4">
             {article.title}
           </h1>
           <div class="flex flex-wrap items-center text-xs text-slate-400 gap-x-4 gap-y-2">
-            <span>📅 Published: {article.date || "Today"}</span>
+            <span>📅 Published: <time datetime={datePublishedIso}>{article.date || 'Latest'}</time></span>
             <span>•</span>
-            <span>⏱️ Read Time: {readingMinutes} min</span>
+            <span>🔄 Updated: <time datetime={dateModifiedIso}>{article.dateModified || article.date || 'Latest'}</time></span>
             <span>•</span>
-            <span class="text-emerald-400 font-semibold">Author: Smart Trader VIP Quantitative Desk</span>
+            <span>⏱️ {readingMinutes} min read</span>
+            <span>•</span>
+            <a href="/about/#author" class="text-amber-400 font-semibold hover:underline">
+              Author: Mitch Capital Global (MCGCHANNEL)
+            </a>
           </div>
 
-          <!-- Featured Image (16:9) -->
           {article.featuredImage && (
             <div class="mt-6 rounded-2xl overflow-hidden aspect-video bg-slate-950 border border-slate-800 shadow-2xl">
               <img
                 src={article.featuredImage}
                 alt={article.title}
+                width="1200"
+                height="675"
                 class="w-full h-full object-cover"
                 loading="eager"
+                decoding="async"
               />
             </div>
           )}
 
-          <!-- Lead Summary -->
           {article.summary && (
-            <div class="mt-6 p-5 rounded-2xl bg-slate-900/90 border-l-4 border-emerald-500 text-slate-200 text-sm sm:text-base leading-relaxed italic shadow-inner">
+            <div class="mt-6 p-5 rounded-2xl bg-slate-900/90 border-l-4 border-amber-500 text-slate-200 text-sm sm:text-base leading-relaxed italic shadow-inner">
               {article.summary}
+            </div>
+          )}
+
+          {article.alternateSlug && (
+            <div class="mt-4 text-xs text-slate-400">
+              🌐 Vietnamese version available:{' '}
+              <a href={`/vi/p/${article.alternateSlug}/`} class="text-emerald-400 hover:underline font-semibold" hreflang="vi">
+                Đọc bản Tiếng Việt →
+              </a>
             </div>
           )}
         </header>
 
-        <!-- Main Content Blocks from Notion (Cleaned from any metadata junk) -->
         <div class="prose prose-invert max-w-none text-slate-300 text-base leading-relaxed">
           {article.blocks.map((block) => (
-            <Fragment set:html={renderBlockToHtml(block)} />
+            <Fragment set:html={renderBlockToHtml(block, { lang: 'EN' })} />
           ))}
         </div>
 
-        <!-- Dynamic Category Call-To-Action Box -->
-        <div class="mt-14 pt-8 border-t border-slate-800">
-          {article.category === 'Hướng Dẫn Về AI' ? (
-            <div class="p-6 rounded-2xl bg-gradient-to-r from-emerald-950/80 to-slate-900 border border-emerald-800/80 flex flex-col sm:flex-row items-center justify-between gap-6">
-              <div>
-                <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">TACTICAL AUTOMATION</span>
-                <h3 class="text-lg font-bold text-white mt-1">🎁 Claim GPM-Login Key & Production AI Skill Pack</h3>
-                <p class="text-xs text-slate-400 mt-1">High-concurrency VPS and static residential IPv4 setup assistance.</p>
-              </div>
-              <a href="/mmo-infrastructure" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition-colors whitespace-nowrap shadow-lg">
-                Explore Cloud Store →
-              </a>
-            </div>
-          ) : article.category === 'Phân Tích Crypto và Gold' ? (
+        <!-- Comparison / YMYL Transparency Notices -->
+        {isComparisonOrReview && (
+          <div class="mt-10 p-5 rounded-2xl bg-slate-900/70 border border-slate-700/80 text-xs text-slate-300 leading-relaxed space-y-2">
+            <p class="font-bold text-amber-400 uppercase tracking-wider">📌 Quantitative Evaluation Methodology</p>
+            <p>
+              Comparisons reflect real-account spread benchmarks, execution latency, drawdown controls, and Myfxbook third-party verification metrics tracked by <strong>Mitch Capital Global</strong> (<time datetime={dateModifiedIso}>{article.dateModified}</time>). Partner broker links are IB referrals carrying zero spread markup.
+            </p>
+          </div>
+        )}
+
+        <div class="mt-6 p-5 rounded-2xl bg-amber-950/20 border border-amber-500/30 text-xs text-slate-300 leading-relaxed">
+          <p class="font-bold text-amber-300 mb-1">⚠️ Risk Disclaimer (YMYL Financial Content):</p>
+          <p>
+            This report is published by <strong class="text-white">Mitch Capital Global</strong> strictly for analytical and educational reference and is not personalized financial advice. Trading Gold (XAUUSD), Forex, Crypto CFDs, or <a href="/automated-bot-trading/" class="text-amber-400 hover:underline">MT5 Bot EAs</a> involves substantial risk of capital loss; past results on <a href="https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">Myfxbook ID 12317041</a> do not guarantee future performance. See our <a href="/disclaimer/" class="text-amber-400 hover:underline font-semibold">Full Financial Disclaimer</a>.
+          </p>
+        </div>
+
+        <!-- E-E-A-T Author Bio Box -->
+        <div class="mt-8 p-6 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Author &amp; Risk Auditing</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-white mt-1">
+              Mitch Capital Global (MCGCHANNEL)
+            </h2>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed max-w-xl">
+              Quantitative SMC &amp; automated Gold trading research desk running public real-account MT5 telemetry verified on Myfxbook (Portfolio ID 12317041, Max Drawdown 5.63%, 1:500 Leverage).
+            </p>
+          </div>
+          <div class="flex flex-col gap-2 shrink-0 w-full sm:w-auto">
+            <a href="/about/#author" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold text-center border border-slate-700 transition-colors">
+              Author Profile →
+            </a>
+            <a href="https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold text-center border border-amber-500/30 transition-colors">
+              Myfxbook 12317041 →
+            </a>
+          </div>
+        </div>
+
+        <!-- Category CTA Box -->
+        <div class="mt-10 pt-8 border-t border-slate-800">
+          {article.category === 'Phân Tích Crypto và Gold' ? (
             <div class="p-6 rounded-2xl bg-gradient-to-r from-amber-950/80 to-slate-900 border border-amber-800/80 flex flex-col sm:flex-row items-center justify-between gap-6">
               <div>
                 <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">ALGORITHMIC EXECUTION</span>
-                <h3 class="text-lg font-bold text-white mt-1">📊 Join VIP Signal Desk & Test Quant MT5 EA</h3>
-                <p class="text-xs text-slate-400 mt-1">Real-time SMC order flow telemetry and 1-week free trial for No Pain No Gain.</p>
+                <h2 class="text-lg font-bold text-white mt-1">📊 Live VIP Signal Feed &amp; Audited MT5 Gold Bot</h2>
+                <p class="text-xs text-slate-400 mt-1">No Pain No Gain EA audited on Myfxbook #12317041 with 1-week free trial.</p>
               </div>
-              <div class="flex gap-2">
-                <a href="/vip-trading-signals" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition-colors whitespace-nowrap">
-                  Open Signals
+              <div class="flex gap-2 shrink-0">
+                <a href="/vip-trading-signals/" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition-colors whitespace-nowrap">
+                  VIP Signals
                 </a>
-                <a href="/automated-bot-trading" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition-colors whitespace-nowrap">
+                <a href="/automated-bot-trading/" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition-colors whitespace-nowrap">
                   View Bot EA
                 </a>
               </div>
@@ -130,136 +258,105 @@ const readingMinutes = estimateReadingTimeMinutes(article.blocks);
             <div class="p-6 rounded-2xl bg-gradient-to-r from-blue-950/80 to-slate-900 border border-blue-800/80 flex flex-col sm:flex-row items-center justify-between gap-6">
               <div>
                 <span class="text-xs font-bold text-blue-400 uppercase tracking-wider">24/7 MACRO DESK</span>
-                <h3 class="text-lg font-bold text-white mt-1">✈️ Join Our Official Telegram Broadcast</h3>
-                <p class="text-xs text-slate-400 mt-1">Never miss breaking institutional liquidity sweeps and AI breakthroughs.</p>
+                <h2 class="text-lg font-bold text-white mt-1">✈️ Follow Macro Catalysts &amp; Live Setups on Telegram</h2>
+                <p class="text-xs text-slate-400 mt-1">Daily CPI, Fed policy, Gold XAUUSD &amp; Bitcoin liquidity alerts from @channelmcg.</p>
               </div>
-              <a href="https://t.me/channelmcg" target="_blank" class="px-5 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-bold text-xs uppercase tracking-wider transition-colors whitespace-nowrap">
-                Join Free Channel →
+              <a href="https://t.me/channelmcg" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-bold text-xs uppercase tracking-wider transition-colors whitespace-nowrap">
+                Join Telegram (@channelmcg) →
               </a>
             </div>
           )}
         </div>
 
-        <!-- Navigation Back -->
+        <!-- Related Articles -->
+        {relatedArticles.length > 0 && (
+          <section class="mt-12 pt-8 border-t border-slate-800">
+            <h2 class="text-lg sm:text-xl font-extrabold text-white mb-5">Related Institutional Briefings</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {relatedArticles.map((rel) => (
+                <article class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-amber-500/40 transition-all flex flex-col justify-between group">
+                  <div>
+                    <div class="overflow-hidden rounded-xl aspect-video bg-slate-950 mb-3 border border-slate-800">
+                      <a href={`/p/${rel.slug}/`}>
+                        <img
+                          src={rel.featuredImage}
+                          alt={rel.title}
+                          width="1200"
+                          height="675"
+                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </a>
+                    </div>
+                    <h3 class="text-xs sm:text-sm font-bold text-white group-hover:text-amber-400 transition-colors line-clamp-2 mb-2">
+                      <a href={`/p/${rel.slug}/`}>{rel.title}</a>
+                    </h3>
+                  </div>
+                  <div class="text-[11px] text-slate-400 flex items-center justify-between pt-2 border-t border-slate-800/60">
+                    <span>{rel.date}</span>
+                    <a href={`/p/${rel.slug}/`} class="text-amber-400 font-semibold hover:underline">Read →</a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
         <div class="mt-10 flex justify-between items-center text-xs text-slate-400">
-          <a href="/" class="hover:text-emerald-400 transition-colors">← Back to Overview</a>
-          <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="hover:text-emerald-400 transition-colors">Back to top ↑</a>
+          <a href={categoryUrl} class="hover:text-amber-400 transition-colors">← Back to {categoryLabel}</a>
+          <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="hover:text-amber-400 transition-colors">Back to top ↑</a>
         </div>
       </article>
 
-      <!-- RIGHT COLUMN: SIDEBAR (lg:col-span-4) -->
+      <!-- RIGHT CONVERSION SIDEBAR (PURE TRADING) -->
       <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
-
-        <!-- BANNER 1: MMO & CLOUD STORE -->
-        <div class="banner-card-emerald p-6 rounded-3xl relative overflow-hidden group transition-all duration-300 hover:-translate-y-1">
-          <div class="flex items-center justify-between mb-4">
-            <span class="banner-badge-emerald px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-              ⚡ TOP PRODUCT
-            </span>
-            <span class="text-xs text-emerald-600 dark:text-emerald-400 font-extrabold">84+ Tools</span>
-          </div>
-
-          <h3 class="banner-title text-lg font-extrabold mb-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors">
-            MMO Cloud & 84 AI Tools Store 2026
-          </h3>
-          <p class="banner-desc text-xs leading-relaxed mb-5">
-            Static clean IPv4 Proxies, low-latency Windows VPS, GPM-Login antidetect profiles, and wholesale AI credentials.
-          </p>
-
-          <div class="space-y-2.5">
-            <a
-              href="https://t.me/chatgpsplusbot"
-              target="_blank"
-              class="banner-cta-primary-emerald w-full py-3 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 transform hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <i class="fa-solid fa-robot text-sm"></i>
-              <span>BUY VIA TELEGRAM BOT (@chatgpsplusbot)</span>
-            </a>
-
-            <a
-              href="/mmo-infrastructure"
-              class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center transition-all block font-bold"
-            >
-              Explore Products On Website →
-            </a>
-          </div>
-        </div>
-
-        <!-- BANNER 2: BOT EA TRADING MT5 -->
         <div class="banner-card-cyan p-6 rounded-3xl relative overflow-hidden group transition-all duration-300 hover:-translate-y-1">
           <div class="flex items-center justify-between mb-4">
             <span class="banner-badge-cyan px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-cyan-500 animate-ping"></span>
               🤖 QUANT EA BOT
             </span>
-            <span class="text-xs text-cyan-600 dark:text-cyan-400 font-extrabold">Max DD &lt; 10%</span>
+            <span class="text-xs text-cyan-600 dark:text-cyan-400 font-extrabold">Myfxbook DD 5.63%</span>
           </div>
-
-          <h3 class="banner-title text-lg font-extrabold mb-2 group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition-colors">
-            MT5 Gold Bot: No Pain No Gain
-          </h3>
+          <h2 class="banner-title text-lg font-extrabold mb-2">MT5 Gold Bot: No Pain No Gain</h2>
           <p class="banner-desc text-xs leading-relaxed mb-5">
-            SMC liquidity algorithms, 100% hard stop-loss risk mitigation, and verified live Myfxbook auditing. 1-week free trial!
+            Real MT5 portfolio audited on Myfxbook (ID 12317041 — Gain ~+24.5%, DD 5.63%). Request your 1-week trial setup.
           </p>
-
           <div class="space-y-2.5">
-            <a
-              href="https://t.me/willrichus"
-              target="_blank"
-              class="banner-cta-primary-cyan w-full py-3 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 transform hover:scale-[1.02] active:scale-[0.98]"
-            >
+            <a href="https://t.me/willrichus" target="_blank" rel="noopener noreferrer" class="banner-cta-primary-cyan w-full py-3 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2">
               <i class="fa-solid fa-gift text-sm"></i>
               <span>CLAIM 1-WEEK FREE TRIAL (@willrichus)</span>
             </a>
-
-            <a
-              href="/automated-bot-trading"
-              class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center transition-all block font-bold"
-            >
-              View Verified Track Record →
+            <a href="/automated-bot-trading/" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center transition-all block font-bold">
+              View Myfxbook 12317041 Track Record →
             </a>
           </div>
         </div>
 
-        <!-- BANNER 3: VIP TRADING SIGNALS -->
         <div class="banner-card-amber p-6 rounded-3xl relative overflow-hidden group transition-all duration-300 hover:-translate-y-1">
           <div class="flex items-center justify-between mb-4">
             <span class="banner-badge-amber px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
               👑 SMC VIP SIGNALS
             </span>
-            <span class="text-xs text-amber-600 dark:text-amber-400 font-extrabold">Winrate 78.5%</span>
+            <span class="text-xs text-amber-600 dark:text-amber-400 font-extrabold">R:R 1:2.8+</span>
           </div>
-
-          <h3 class="banner-title text-lg font-extrabold mb-2 group-hover:text-amber-600 dark:group-hover:text-amber-300 transition-colors">
-            VIP Signals: Gold & Crypto
-          </h3>
+          <h2 class="banner-title text-lg font-extrabold mb-2">VIP Signals: Gold &amp; Crypto</h2>
           <p class="banner-desc text-xs leading-relaxed mb-5">
-            Average 1:2.8+ R:R. Real-time MT5 webhook sync. Free lifetime membership through partner brokers.
+            Real-time MT5 webhook sync &amp; Telegram alerts. Free access via approved broker partners.
           </p>
-
           <div class="space-y-2.5">
-            <a
-              href="/vip-trading-signals#vip-flow"
-              class="banner-cta-primary-amber w-full py-3 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 transform hover:scale-[1.02] active:scale-[0.98]"
-            >
+            <a href="/vip-trading-signals/" class="banner-cta-primary-amber w-full py-3 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2">
               <i class="fa-solid fa-crown text-sm"></i>
-              <span>ACTIVATE VIP VIA PARTNER</span>
+              <span>OPEN LIVE SIGNALS TERMINAL</span>
             </a>
-
-            <a
-              href="https://t.me/channelmcg"
-              target="_blank"
-              class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center transition-all block font-bold"
-            >
+            <a href="https://t.me/channelmcg" target="_blank" rel="noopener noreferrer" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center transition-all block font-bold">
               Join Free Telegram Channel (@channelmcg) →
             </a>
           </div>
         </div>
-
       </aside>
-
     </div>
   </div>
 </Layout>

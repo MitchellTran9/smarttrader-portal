@@ -37,14 +37,20 @@ const NOTION_HEADERS = {
   'Content-Type': 'application/json'
 };
 
+// Categories owned by smarttrader.vip
+export const PORTAL_CATEGORIES = new Set([
+  'Tin Tức Thị Trường Tài Chính',
+  'Phân Tích Crypto và Gold'
+]);
+
 // =========================================================================
-// RATE-LIMIT QUEUE + RETRY + IN-MEMORY BUILD CACHE (Fix HTTP 429 & Soft 404)
+// RATE-LIMIT QUEUE + RETRY + IN-MEMORY BUILD CACHE
 // =========================================================================
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 let notionQueueChain = Promise.resolve();
 let lastRequestTime = 0;
-const MIN_INTERVAL_MS = 340; // ~2.9 req/s (safely under Notion's 3 req/s limit)
+const MIN_INTERVAL_MS = 340; // ~2.9 req/s safely under Notion 3 req/s limit
 
 function enqueueNotionRequest(fn) {
   const run = async () => {
@@ -83,28 +89,53 @@ async function notionFetchWithRetry(url, options = {}, maxRetries = 6) {
 
 let cachedAllArticlesPromise = null;
 const cachedBlocksMap = new Map();
+const localSlugLookup = new Map(); // slug -> { language, category }
+const crossPortalSlugMap = new Map(); // slug -> full canonical URL on tintucnft.com
 
-// Category URL mapping
 export const CATEGORY_URL_MAP = {
-  'Thị Trường và AI 247': '/markets-ai-247',
-  'Hướng Dẫn Về AI': '/ai-guides',
-  'Phân Tích Crypto và Gold': '/crypto-gold-analysis'
+  EN: {
+    'Tin Tức Thị Trường Tài Chính': '/financial-news/',
+    'Phân Tích Crypto và Gold': '/crypto-gold-analysis/'
+  },
+  VI: {
+    'Tin Tức Thị Trường Tài Chính': '/vi/tin-tuc-thi-truong-tai-chinh/',
+    'Phân Tích Crypto và Gold': '/vi/phan-tich-crypto-va-gold/'
+  }
 };
 
-export function getCategoryUrl(category) {
-  return CATEGORY_URL_MAP[category] || '/';
+export const CATEGORY_LABEL_MAP = {
+  EN: {
+    'Tin Tức Thị Trường Tài Chính': 'Financial Market News',
+    'Phân Tích Crypto và Gold': 'Crypto & Gold Analysis'
+  },
+  VI: {
+    'Tin Tức Thị Trường Tài Chính': 'Tin Tức Thị Trường Tài Chính',
+    'Phân Tích Crypto và Gold': 'Phân Tích Crypto và Gold'
+  }
+};
+
+export function getCategoryUrl(category, lang = 'EN') {
+  const key = (lang || 'EN').toUpperCase() === 'VI' ? 'VI' : 'EN';
+  return CATEGORY_URL_MAP[key][category] || (key === 'VI' ? '/vi/' : '/');
 }
 
-// Curated high-resolution 16:9 topic images
+export function getCategoryLabel(category, lang = 'EN') {
+  const key = (lang || 'EN').toUpperCase() === 'VI' ? 'VI' : 'EN';
+  return CATEGORY_LABEL_MAP[key][category] || category || 'Markets';
+}
+
+export function getArticleUrl(slug, lang = 'EN') {
+  const clean = (slug || '').replace(/^\/+|\/+$/g, '');
+  if (!clean) return '/';
+  return (lang || 'EN').toUpperCase() === 'VI' ? `/vi/p/${clean}/` : `/p/${clean}/`;
+}
+
 const CURATED_TOPIC_IMAGES = {
-  gold: 'https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=1200&q=80', // Real Gold bullion bars
-  hardware: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80', // Server racks & enterprise IT hardware
-  coding: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80', // Modern IDE coding editor
-  aivideo: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=1200&q=80', // AI visual generation
-  market: 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=1200&q=80', // Multi-screen macro trading desk
-  chart: 'https://images.unsplash.com/photo-1642543492481-44e81e3914a7?auto=format&fit=crop&w=1200&q=80', // Candlestick technical chart
-  crypto: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80', // Crypto hardware chip
-  default: 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=1200&q=80'
+  gold: 'https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=1200&q=80',
+  market: 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=1200&q=80',
+  chart: 'https://images.unsplash.com/photo-1642543492481-44e81e3914a7?auto=format&fit=crop&w=1200&q=80',
+  crypto: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80',
+  default: 'https://images.unsplash.com/photo-1642543492481-44e81e3914a7?auto=format&fit=crop&w=1200&q=80'
 };
 
 function resolveLocalArticleImage(rawUrl) {
@@ -114,7 +145,6 @@ function resolveLocalArticleImage(rawUrl) {
     const match = cleanUrl.match(/\/images\/(?:articles|posts)\/.+$/);
     if (match) {
       const relPath = match[0];
-      // Prefer optimized WebP version when present in local public/images
       const webpRelPath = relPath.replace(/\.(jpe?g|png)$/i, '.webp');
       if (webpRelPath !== relPath && hasLocalImage(webpRelPath)) {
         return webpRelPath;
@@ -130,7 +160,6 @@ function resolveLocalArticleImage(rawUrl) {
 function extractFeaturedImage(props, page) {
   const slug = (props.Slug?.rich_text?.[0]?.plain_text || page?.id || '').trim();
 
-  // 1. TOP PRIORITY: Local image in public/images/articles (served via Cloudflare Pages CDN)
   if (slug) {
     const candidates = [
       `/images/articles/${slug}/cover.webp`,
@@ -156,7 +185,6 @@ function extractFeaturedImage(props, page) {
   if (img) {
     const resolvedLocal = resolveLocalArticleImage(img);
     if (resolvedLocal) return resolvedLocal;
-    // Avoid returning stale raw.githubusercontent.com paths for local article assets that were migrated to WebP
     if (img.includes('/images/articles/') || img.includes('/images/posts/')) {
       img = null;
     } else if (img.includes('raw.githubusercontent.com')) {
@@ -168,70 +196,31 @@ function extractFeaturedImage(props, page) {
   const summary = (props.Summary?.rich_text?.[0]?.plain_text || '').toLowerCase();
   const text = `${title} ${summary}`;
 
-  // Gold / XAUUSD check: strictly no Bitcoin image for Gold
   if (text.includes('gold') || text.includes('vàng') || text.includes('xau')) {
-    if (!img || img.includes('photo-1621416894569')) {
-      return CURATED_TOPIC_IMAGES.gold;
-    }
+    return CURATED_TOPIC_IMAGES.gold;
   }
-
-  // Infrastructure / VPS / Hardware check
-  if (
-    text.includes('vps') || text.includes('proxy') || text.includes('infrastructure') ||
-    text.includes('server') || text.includes('hardware') || text.includes('hạ tầng') ||
-    text.includes('latency') || text.includes('ping') || text.includes('asic')
-  ) {
-    if (!img || img.includes('photo-1611974789855') || img.includes('photo-1621416894569')) {
-      return CURATED_TOPIC_IMAGES.hardware;
-    }
+  if (text.includes('bitcoin') || text.includes('btc') || text.includes('crypto')) {
+    return CURATED_TOPIC_IMAGES.crypto;
   }
-
-  // AI Coding check (Cursor, Replit, Code)
-  if (text.includes('cursor') || text.includes('replit') || text.includes('code') || text.includes('coding')) {
-    if (!img || img.includes('photo-1558494949')) {
-      return CURATED_TOPIC_IMAGES.coding;
-    }
-  }
-
-  // AI Video check (Runway, Kling, Video)
-  if (text.includes('runway') || text.includes('kling') || text.includes('video') || text.includes('animation')) {
-    if (!img || img.includes('photo-1558494949')) {
-      return CURATED_TOPIC_IMAGES.aivideo;
-    }
-  }
-
-  if (img) return img;
-
-  // Fallback by Category
   const cat = (props.Category?.select?.name || '').toLowerCase();
-  if (cat.includes('market') || cat.includes('thị trường')) return CURATED_TOPIC_IMAGES.market;
-  if (cat.includes('guide') || cat.includes('hướng dẫn')) return CURATED_TOPIC_IMAGES.aivideo;
-  if (cat.includes('crypto') || cat.includes('phân tích')) return CURATED_TOPIC_IMAGES.gold;
-
-  return CURATED_TOPIC_IMAGES.default;
+  if (cat.includes('tài chính')) return CURATED_TOPIC_IMAGES.market;
+  return img || CURATED_TOPIC_IMAGES.chart;
 }
 
 export function isMetadataBlock(block) {
   if (!block) return true;
   const type = block.type;
-
-  // Always skip toggle blocks (internal social media kit)
   if (type === 'toggle') return true;
 
-  // Check if paragraph contains raw frontmatter key-value
   if (type === 'paragraph') {
     const text = (block.paragraph?.rich_text?.map(t => t.plain_text).join('') || '').trim();
-    if (!text) return true; // Empty line
+    if (!text) return true;
 
     const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-    const metadataKeyRegex = /^(title|slug|category|date|summary|published|author|tags|language)\s*:/i;
+    const metadataKeyRegex = /^(title|slug|category|date|summary|published|author|tags|language|pairid)\s*:/i;
 
-    if (lines.length > 0 && lines.every(l => metadataKeyRegex.test(l))) {
-      return true;
-    }
-    if (metadataKeyRegex.test(text)) {
-      return true;
-    }
+    if (lines.length > 0 && lines.every(l => metadataKeyRegex.test(l))) return true;
+    if (metadataKeyRegex.test(text)) return true;
   }
 
   return false;
@@ -240,10 +229,8 @@ export function isMetadataBlock(block) {
 export function cleanArticleBlocks(blocks) {
   if (!Array.isArray(blocks)) return [];
 
-  // 1. Remove raw metadata blocks anywhere
   let filtered = blocks.filter(b => !isMetadataBlock(b));
 
-  // 2. Strip leading dividers or empty paragraphs
   while (filtered.length > 0) {
     const first = filtered[0];
     if (first.type === 'divider') {
@@ -268,21 +255,25 @@ function mapPageToArticle(page) {
   const rawDate = props.Date?.date?.start || new Date().toISOString().split('T')[0];
   const lastEdited = page.last_edited_time ? page.last_edited_time.split('T')[0] : rawDate;
   const slug = (props.Slug?.rich_text?.[0]?.plain_text || page.id).trim();
-  const title = (props.Name?.title?.[0]?.plain_text || 'Untitled Article').trim();
+  const title = (props.Name?.title?.[0]?.plain_text || 'Untitled Report').trim();
   const seoTitle = (props.SeoTitle?.rich_text?.[0]?.plain_text || '').trim();
+  const pairId = (props.PairId?.rich_text?.[0]?.plain_text || '').trim();
+  const language = (props.Language?.select?.name || 'EN').trim().toUpperCase();
 
   return {
     id: page.id,
     title,
     seoTitle,
     slug,
-    category: props.Category?.select?.name || 'General',
+    category: props.Category?.select?.name || 'Phân Tích Crypto và Gold',
     categoryColor: props.Category?.select?.color || 'default',
     date: rawDate,
     dateModified: lastEdited,
     summary: (props.Summary?.rich_text?.[0]?.plain_text || '').trim(),
     featuredImage: extractFeaturedImage(props, page),
-    language: props.Language?.select?.name || 'EN'
+    language,
+    pairId,
+    alternateSlug: null
   };
 }
 
@@ -291,12 +282,6 @@ async function fetchAllPublishedArticlesOnce() {
     {
       property: 'Published',
       checkbox: { equals: true }
-    },
-    {
-      or: [
-        { property: 'Language', select: { equals: 'EN' } },
-        { property: 'Language', select: { equals: 'Both' } }
-      ]
     }
   ];
 
@@ -334,21 +319,59 @@ async function fetchAllPublishedArticlesOnce() {
     }
   }
 
-  // Deduplicate by slug keeping the latest entry
-  const seen = new Set();
+  localSlugLookup.clear();
+  crossPortalSlugMap.clear();
+
+  const seenLocal = new Set();
   const articles = [];
+
   for (const page of allPages) {
     const mapped = mapPageToArticle(page);
-    if (!mapped.slug || seen.has(mapped.slug)) continue;
-    seen.add(mapped.slug);
-    articles.push(mapped);
+    if (!mapped.slug) continue;
+
+    if (PORTAL_CATEGORIES.has(mapped.category)) {
+      const key = `${mapped.language}:${mapped.slug}`;
+      if (seenLocal.has(key)) continue;
+      seenLocal.add(key);
+      articles.push(mapped);
+      localSlugLookup.set(mapped.slug, {
+        language: mapped.language,
+        category: mapped.category
+      });
+    } else {
+      // Index tintucnft.com canonical route for clean cross-domain links in Notion blocks
+      const targetPath = mapped.language === 'EN'
+        ? `https://tintucnft.com/en/p/${mapped.slug}/`
+        : `https://tintucnft.com/p/${mapped.slug}/`;
+      if (!crossPortalSlugMap.has(mapped.slug)) {
+        crossPortalSlugMap.set(mapped.slug, targetPath);
+      }
+    }
   }
 
-  console.log(`[Notion Cache] Loaded ${articles.length} unique EN/Both published articles across all pages.`);
+  // Link bidirectional EN <-> VI pairs via PairId
+  const byPairId = new Map();
+  for (const art of articles) {
+    if (!art.pairId) continue;
+    if (!byPairId.has(art.pairId)) byPairId.set(art.pairId, []);
+    byPairId.get(art.pairId).push(art);
+  }
+  for (const group of byPairId.values()) {
+    const enArt = group.find((a) => a.language === 'EN');
+    const viArt = group.find((a) => a.language === 'VI');
+    if (enArt && viArt) {
+      enArt.alternateSlug = viArt.slug;
+      viArt.alternateSlug = enArt.slug;
+    }
+  }
+
+  const enCount = articles.filter((a) => a.language === 'EN' || a.language === 'BOTH').length;
+  const viCount = articles.filter((a) => a.language === 'VI' || a.language === 'BOTH').length;
+  console.log(`[Notion Cache] Loaded ${articles.length} smarttrader articles (EN=${enCount}, VI=${viCount}); indexed ${crossPortalSlugMap.size} cross-portal routes.`);
   return articles;
 }
 
-export async function getPublishedArticles(category = null) {
+export async function getPublishedArticles(category = null, lang = 'EN') {
   if (!cachedAllArticlesPromise) {
     cachedAllArticlesPromise = fetchAllPublishedArticlesOnce().catch((err) => {
       cachedAllArticlesPromise = null;
@@ -356,9 +379,15 @@ export async function getPublishedArticles(category = null) {
     });
   }
 
-  const allArticles = await cachedAllArticlesPromise;
-  if (!category) return allArticles;
-  return allArticles.filter((a) => a.category === category);
+  let result = await cachedAllArticlesPromise;
+  if (lang && lang.toUpperCase() !== 'ALL') {
+    const upper = lang.toUpperCase();
+    result = result.filter((a) => a.language === upper || a.language === 'BOTH');
+  }
+  if (category) {
+    result = result.filter((a) => a.category === category);
+  }
+  return result;
 }
 
 export async function getArticleBlocks(pageId) {
@@ -397,10 +426,10 @@ export async function getArticleBlocks(pageId) {
   return cleaned;
 }
 
-export async function getArticleBySlug(slug, articleSummary = null) {
+export async function getArticleBySlug(slug, articleSummary = null, lang = null) {
   let summary = articleSummary;
   if (!summary) {
-    const all = await getPublishedArticles();
+    const all = await getPublishedArticles(null, lang || 'ALL');
     summary = all.find((a) => a.slug === slug) || null;
   }
   if (!summary) return null;
@@ -425,31 +454,115 @@ export function estimateReadingTimeMinutes(blocks) {
   return Math.max(2, Math.round(words / 220));
 }
 
-function normalizeHref(rawHref) {
+function sanitizeText(rawText) {
+  if (!rawText) return '';
+  return rawText.replace(/12317050/g, '12317041');
+}
+
+function normalizeHref(rawHref, lang = 'EN') {
   if (!rawHref) return rawHref;
-  let href = rawHref.trim();
-  // Fix legacy wrong admin handle https://t.me/willrich -> https://t.me/willrichus
+  let href = rawHref.trim().replace(/12317050/g, '12317041');
+  const isEn = (lang || 'EN').toUpperCase() !== 'VI';
+
   if (/^https?:\/\/t\.me\/willrich\/?$/i.test(href)) {
     return 'https://t.me/willrichus';
   }
-  if (/^https?:\/\/(www\.)?smarttrader\.vip(\/[^?#]*)?$/i.test(href)) {
-    href = href.replace(/^http:\/\//i, 'https://').replace(/^https:\/\/www\./i, 'https://');
+
+  // Normalize internal/cross-domain portal URLs to path for uniform routing
+  let pathOnly = null;
+  const domainMatch = href.match(/^https?:\/\/(?:www\.)?(smarttrader\.vip|tintucnft\.com)(\/[^?#]*)?([?#].*)?$/i);
+  if (domainMatch) {
+    pathOnly = (domainMatch[2] || '/').replace(/\/+$/, '') || '/';
+  } else if (href.startsWith('/')) {
+    pathOnly = href.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
   }
+
+  if (pathOnly !== null) {
+    const pLow = pathOnly.toLowerCase();
+
+    // Legacy AI/MMO routes -> canonical tintucnft.com destination
+    if (pLow === '/mmo-infrastructure') return 'https://tintucnft.com/en/mmo-infrastructure/';
+    if (pLow === '/kho-ai-ha-tang-mmo') return 'https://tintucnft.com/kho-ai-ha-tang-mmo/';
+    if (pLow === '/ai-guides') return 'https://tintucnft.com/en/ai-guides/';
+    if (pLow === '/huong-dan-ve-ai') return 'https://tintucnft.com/huong-dan-ve-ai/';
+    if (pLow === '/markets-ai-247') return 'https://tintucnft.com/en/ai-tech-news-247/';
+    if (pLow === '/thi-truong-va-ai-247') return 'https://tintucnft.com/thi-truong-va-ai-247/';
+
+    // Legacy / bilingual Trading routes on smarttrader.vip
+    if (pLow === '/bot-ea-trading' || pLow === '/vi/bot-ea-trading') {
+      return isEn ? '/automated-bot-trading/' : '/vi/bot-ea-trading/';
+    }
+    if (pLow === '/automated-bot-trading') {
+      return isEn ? '/automated-bot-trading/' : '/vi/bot-ea-trading/';
+    }
+    if (pLow === '/trading-signal-vip' || pLow === '/vi/trading-signal-vip') {
+      return isEn ? '/vip-trading-signals/' : '/vi/trading-signal-vip/';
+    }
+    if (pLow === '/vip-trading-signals') {
+      return isEn ? '/vip-trading-signals/' : '/vi/trading-signal-vip/';
+    }
+    if (pLow === '/phan-tich-crypto-va-gold' || pLow === '/vi/phan-tich-crypto-va-gold') {
+      return isEn ? '/crypto-gold-analysis/' : '/vi/phan-tich-crypto-va-gold/';
+    }
+    if (pLow === '/crypto-gold-analysis') {
+      return isEn ? '/crypto-gold-analysis/' : '/vi/phan-tich-crypto-va-gold/';
+    }
+    if (pLow === '/financial-news' || pLow === '/vi/tin-tuc-thi-truong-tai-chinh') {
+      return isEn ? '/financial-news/' : '/vi/tin-tuc-thi-truong-tai-chinh/';
+    }
+    if (pLow === '/about' || pLow === '/vi/about') {
+      return isEn ? '/about/' : '/vi/about/';
+    }
+    if (pLow === '/contact' || pLow === '/lien-he' || pLow === '/vi/lien-he') {
+      return isEn ? '/contact/' : '/vi/lien-he/';
+    }
+    if (pLow === '/disclaimer' || pLow === '/mien-tru-trach-nhiem' || pLow === '/vi/mien-tru-trach-nhiem') {
+      return isEn ? '/disclaimer/' : '/vi/mien-tru-trach-nhiem/';
+    }
+    if (pLow === '/privacy-policy' || pLow === '/chinh-sach-bao-mat' || pLow === '/vi/chinh-sach-bao-mat') {
+      return isEn ? '/privacy-policy/' : '/vi/chinh-sach-bao-mat/';
+    }
+
+    // Article slugs (/p/<slug> or /vi/p/<slug> or /en/p/<slug>)
+    const slugMatch = pLow.match(/^\/(?:(?:vi|en)\/)?p\/([^/]+)$/);
+    if (slugMatch) {
+      const slug = slugMatch[1];
+      if (localSlugLookup.has(slug)) {
+        const info = localSlugLookup.get(slug);
+        return info.language === 'VI' ? `/vi/p/${slug}/` : `/p/${slug}/`;
+      }
+      if (crossPortalSlugMap.has(slug)) {
+        return crossPortalSlugMap.get(slug);
+      }
+      // Fallback to tintucnft.com if domain was tintucnft.com
+      if (href.includes('tintucnft.com')) {
+        return `https://tintucnft.com/p/${slug}/`;
+      }
+    }
+
+    // Other internal links on smarttrader.vip keep trailing slash
+    if (!href.startsWith('http') || href.includes('smarttrader.vip')) {
+      const normalized = pathOnly === '/' ? '/' : `${pathOnly}/`;
+      return normalized;
+    }
+  }
+
   return href;
 }
 
-export function renderRichText(richTextArray) {
+export function renderRichText(richTextArray, options = {}) {
   if (!richTextArray || richTextArray.length === 0) return '';
+  const lang = options.lang || 'EN';
   return richTextArray.map(t => {
-    let text = t.plain_text;
+    let text = sanitizeText(t.plain_text);
     if (t.annotations?.bold) text = `<strong>${text}</strong>`;
     if (t.annotations?.italic) text = `<em>${text}</em>`;
     if (t.annotations?.code) text = `<code class="bg-slate-800 text-emerald-400 px-1 py-0.5 rounded text-xs font-mono">${text}</code>`;
     if (t.href) {
-      const cleanHref = normalizeHref(t.href);
-      const isInternal = cleanHref.startsWith('/') || cleanHref.startsWith('https://smarttrader.vip');
+      const cleanHref = normalizeHref(t.href, lang);
+      const isInternal = cleanHref.startsWith('/') || cleanHref.startsWith('https://smarttrader.vip/');
       if (isInternal) {
-        const relHref = cleanHref.replace(/^https:\/\/smarttrader\.vip/, '') || '/';
+        const relHref = cleanHref.replace(/^https:\/\/smarttrader\.vip/, '');
         text = `<a href="${relHref}" class="text-emerald-400 underline hover:text-emerald-300 transition-colors">${text}</a>`;
       } else {
         text = `<a href="${cleanHref}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline hover:text-emerald-300 transition-colors">${text}</a>`;
@@ -459,7 +572,7 @@ export function renderRichText(richTextArray) {
   }).join('');
 }
 
-export function renderBlockToHtml(block) {
+export function renderBlockToHtml(block, options = {}) {
   if (isMetadataBlock(block)) {
     return '';
   }
@@ -467,33 +580,33 @@ export function renderBlockToHtml(block) {
   const type = block.type;
   switch (type) {
     case 'paragraph': {
-      const pText = renderRichText(block.paragraph?.rich_text);
+      const pText = renderRichText(block.paragraph?.rich_text, options);
       return pText ? `<p class="mb-5 text-slate-300 leading-relaxed text-base">${pText}</p>` : '';
     }
     case 'heading_1':
-      return `<h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-10 mb-4 border-b border-slate-800 pb-3">${renderRichText(block.heading_1?.rich_text)}</h2>`;
+      return `<h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-10 mb-4 border-b border-slate-800 pb-3">${renderRichText(block.heading_1?.rich_text, options)}</h2>`;
     case 'heading_2':
-      return `<h3 class="text-xl sm:text-2xl font-bold text-white mt-8 mb-3 bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">${renderRichText(block.heading_2?.rich_text)}</h3>`;
+      return `<h3 class="text-xl sm:text-2xl font-bold text-white mt-8 mb-3 bg-gradient-to-r from-amber-400 to-cyan-300 bg-clip-text text-transparent">${renderRichText(block.heading_2?.rich_text, options)}</h3>`;
     case 'heading_3':
-      return `<h4 class="text-lg sm:text-xl font-bold text-amber-300 mt-6 mb-2">${renderRichText(block.heading_3?.rich_text)}</h4>`;
+      return `<h4 class="text-lg sm:text-xl font-bold text-amber-300 mt-6 mb-2">${renderRichText(block.heading_3?.rich_text, options)}</h4>`;
     case 'bulleted_list_item':
-      return `<li class="ml-6 list-disc text-slate-300 mb-2.5 leading-relaxed">${renderRichText(block.bulleted_list_item?.rich_text)}</li>`;
+      return `<li class="ml-6 list-disc text-slate-300 mb-2.5 leading-relaxed">${renderRichText(block.bulleted_list_item?.rich_text, options)}</li>`;
     case 'numbered_list_item':
-      return `<li class="ml-6 list-decimal text-slate-300 mb-2.5 leading-relaxed">${renderRichText(block.numbered_list_item?.rich_text)}</li>`;
+      return `<li class="ml-6 list-decimal text-slate-300 mb-2.5 leading-relaxed">${renderRichText(block.numbered_list_item?.rich_text, options)}</li>`;
     case 'callout': {
       const icon = block.callout?.icon?.emoji || '💡';
-      return `<div class="p-5 my-6 bg-slate-900/90 border border-emerald-500/30 rounded-2xl text-slate-200 flex items-start space-x-3.5 shadow-lg"><span class="text-2xl leading-none">${icon}</span><div class="text-sm sm:text-base leading-relaxed">${renderRichText(block.callout?.rich_text)}</div></div>`;
+      return `<div class="p-5 my-6 bg-slate-900/90 border border-amber-500/30 rounded-2xl text-slate-200 flex items-start space-x-3.5 shadow-lg"><span class="text-2xl leading-none">${icon}</span><div class="text-sm sm:text-base leading-relaxed">${renderRichText(block.callout?.rich_text, options)}</div></div>`;
     }
     case 'quote':
-      return `<blockquote class="p-5 my-6 border-l-4 border-amber-400 bg-amber-950/20 rounded-r-2xl italic text-slate-300 text-base leading-relaxed">${renderRichText(block.quote?.rich_text)}</blockquote>`;
+      return `<blockquote class="p-5 my-6 border-l-4 border-amber-400 bg-amber-950/20 rounded-r-2xl italic text-slate-300 text-base leading-relaxed">${renderRichText(block.quote?.rich_text, options)}</blockquote>`;
     case 'code':
-      return `<pre class="p-4 my-6 bg-slate-950 rounded-xl overflow-x-auto text-emerald-300 text-sm font-mono border border-slate-800"><code>${renderRichText(block.code?.rich_text)}</code></pre>`;
+      return `<pre class="p-4 my-6 bg-slate-950 rounded-xl overflow-x-auto text-emerald-300 text-sm font-mono border border-slate-800"><code>${renderRichText(block.code?.rich_text, options)}</code></pre>`;
     case 'image': {
       const rawSrc = block.image?.file?.url || block.image?.external?.url || '';
       if (!rawSrc) return '';
       const src = resolveLocalArticleImage(rawSrc) || rawSrc;
       const caption = block.image?.caption?.[0]?.plain_text || '';
-      const safeAlt = (caption || 'Article illustration').replace(/"/g, '&quot;');
+      const safeAlt = (caption || 'Market chart analysis').replace(/"/g, '&quot;');
       return `<figure class="my-8"><img src="${src}" alt="${safeAlt}" width="1200" height="675" class="w-full rounded-2xl shadow-xl border border-slate-800 object-cover max-h-[550px]" loading="lazy" decoding="async" />${caption ? `<figcaption class="text-center text-xs text-slate-400 mt-2 italic">${caption}</figcaption>` : ''}</figure>`;
     }
     case 'divider':

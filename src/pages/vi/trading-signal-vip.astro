@@ -1,0 +1,380 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+let initialGoldSignals: any[] = [];
+let initialCryptoSignals: any[] = [];
+try {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  const sigRes = await fetch('https://signal.smarttrader.vip/api/signals', { signal: controller.signal });
+  clearTimeout(timer);
+  if (sigRes.ok) {
+    const sigData = await sigRes.json();
+    if (sigData && Array.isArray(sigData.gold_mt5)) {
+      initialGoldSignals = sigData.gold_mt5.slice(0, 5);
+    }
+    if (sigData && Array.isArray(sigData.crypto_telegram)) {
+      initialCryptoSignals = sigData.crypto_telegram.slice(0, 5);
+    }
+  }
+} catch (_) {}
+
+const signalJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': 'https://smarttrader.vip/vi/trading-signal-vip/#service',
+    name: 'Tín Hiệu Trading Vàng XAUUSD & Crypto VIP Chuẩn SMC',
+    serviceType: 'Real-time Forex Gold & Crypto Trading Signals',
+    provider: { '@id': 'https://smarttrader.vip/#organization' },
+    areaServed: { '@type': 'Country', name: 'Vietnam' },
+    url: 'https://smarttrader.vip/vi/trading-signal-vip/',
+    description: 'Kênh tín hiệu giao dịch Vàng XAUUSD và Crypto độc quyền theo phương pháp Smart Money Concept (SMC), Order Block, đồng bộ Webhook MT5 realtime.'
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://smarttrader.vip/vi/' },
+      { '@type': 'ListItem', position: 2, name: 'Trading Signal VIP', item: 'https://smarttrader.vip/vi/trading-signal-vip/' }
+    ]
+  }
+];
+---
+
+<Layout
+  lang="vi"
+  alternateUrl="/vip-trading-signals/"
+  activeNav="Trading Signal VIP"
+  title="Tín Hiệu Trading Vàng XAUUSD & Crypto VIP SMC | Smart Trader VIP"
+  description="Kênh tín hiệu giao dịch Vàng XAUUSD và Crypto độc quyền chuẩn SMC, Order Block, đồng bộ Webhook MT5 realtime và hoàn toàn miễn phí qua sàn đối tác."
+  jsonLd={signalJsonLd}
+>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  </Fragment>
+
+  <div class="trading-signal-wrapper overflow-hidden">
+    <section class="relative pt-14 pb-20 overflow-hidden bg-grid">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-gold/10 border border-gold/20 text-gold-400 text-xs sm:text-sm font-bold mb-6">
+          <span class="w-2 h-2 rounded-full bg-gold-400 animate-ping"></span>
+          <span>HỆ THỐNG TÍN HIỆU GIAO DỊCH VÀNG &amp; CRYPTO CHUẨN SMC 2026</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight max-w-5xl mx-auto leading-tight mb-6 text-white">
+          Chấm Dứt Mọi Cảm Xúc FOMO: <br />
+          <span class="text-gradient-gold">Đánh Cùng Dòng Tiền Tổ Chức (SMC)</span>
+        </h1>
+
+        <p class="text-slate-400 text-base sm:text-lg max-w-3xl mx-auto mb-10 leading-relaxed">
+          Kênh tín hiệu thực chiến cho <span class="text-slate-100 font-semibold">Vàng (XAUUSD) &amp; Bitcoin/Altcoin</span>. Không gồng lỗ âm, không Martingale, minh bạch Entry, Stop Loss cứng và đa điểm Take Profit.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14">
+          <a href="#vip-flow" class="w-full sm:w-auto px-8 py-4 rounded-xl font-extrabold text-base bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-dark-950 shadow-xl shadow-gold-500/30 transition-all flex items-center justify-center gap-3">
+            <i class="fa-solid fa-crown text-lg"></i>
+            <span>NHẬN TÍN HIỆU VIP MIỄN PHÍ QUA SÀN ĐỐI TÁC</span>
+          </a>
+          <a href="https://t.me/channelmcg" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-8 py-4 rounded-xl font-bold text-base bg-dark-700/80 hover:bg-dark-600 text-slate-200 border border-white/10 transition-all flex items-center justify-center gap-2">
+            <i class="fa-brands fa-telegram text-sky-400 text-lg"></i>
+            <span>Tham Gia Kênh Telegram Free (@channelmcg)</span>
+          </a>
+        </div>
+
+        <div id="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto text-left">
+          <div class="glass-card p-5 rounded-2xl">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1 flex items-center justify-between">
+              <span>Tỷ Lệ R:R Mục Tiêu</span>
+              <i class="fa-solid fa-arrows-up-down text-cyan-400"></i>
+            </div>
+            <div class="text-3xl sm:text-4xl font-extrabold text-cyan-400 mono">1 : 2.8+</div>
+            <div class="text-[11px] text-slate-400 mt-1">Cắt lỗ cứng 25–35p, kỳ vọng TP 70–150p</div>
+          </div>
+
+          <div class="glass-card p-5 rounded-2xl">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1 flex items-center justify-between">
+              <span>Max Drawdown Thực</span>
+              <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+            </div>
+            <div class="text-3xl sm:text-4xl font-extrabold text-emerald-400 mono">5.63%</div>
+            <div class="text-[11px] text-slate-400 mt-1">Đối chiếu hồ sơ Myfxbook #12317041</div>
+          </div>
+
+          <div class="glass-card p-5 rounded-2xl">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1 flex items-center justify-between">
+              <span>Giới Hạn Rủi Ro / Lệnh</span>
+              <i class="fa-solid fa-scale-balanced text-gold-400"></i>
+            </div>
+            <div class="text-3xl sm:text-4xl font-extrabold text-gold-400 mono">1.0% - 1.5%</div>
+            <div class="text-[11px] text-slate-400 mt-1">100% đặt Stop Loss khi mở vị thế</div>
+          </div>
+
+          <div class="glass-card p-5 rounded-2xl">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1 flex items-center justify-between">
+              <span>Tần Suất Tín Hiệu</span>
+              <i class="fa-solid fa-bell text-indigo-400"></i>
+            </div>
+            <div class="text-3xl sm:text-4xl font-extrabold text-indigo-400 mono">3 - 6</div>
+            <div class="text-[11px] text-slate-400 mt-1">Lệnh chọn lọc chất lượng cao / ngày</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Signals Feed -->
+    <section id="signals" class="py-16 bg-dark-900 border-t border-white/5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <span class="text-gold-400 text-xs font-bold uppercase tracking-wider">REALTIME LIVE SIGNALS FEED</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">Bảng Tín Hiệu Minh Bạch Phân Luồng 24/5</h2>
+          <p class="text-slate-400 text-sm mt-2">
+            Phân luồng độc lập giữa Tín hiệu Vàng tài khoản thực MT5 và Tín hiệu Crypto VIP. Xem thêm <a href="/vi/phan-tich-crypto-va-gold/" class="text-amber-400 hover:underline font-semibold">phân tích kỹ thuật Crypto và Vàng XAUUSD</a> và <a href="/vi/tin-tuc-thi-truong-tai-chinh/" class="text-blue-400 hover:underline font-semibold">tin tức thị trường tài chính 24/7</a>.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+          <div class="glass-card p-6 sm:p-7 rounded-3xl border border-gold/30 bg-gradient-to-b from-dark-850 to-dark-900">
+            <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
+              <div class="flex items-center gap-3">
+                <span class="w-11 h-11 rounded-2xl bg-gold/15 text-gold-400 flex items-center justify-center text-xl font-bold border border-gold/20">
+                  <i class="fa-solid fa-coins"></i>
+                </span>
+                <div>
+                  <h3 class="text-lg sm:text-xl font-extrabold text-white">Tín Hiệu Vàng XAUUSD</h3>
+                  <span class="text-xs text-slate-400">Đồng bộ tự động từ tài khoản MT5 Real</span>
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> MT5 LIVE
+              </span>
+            </div>
+
+            <div id="mt5GoldContainer" class="space-y-4">
+              {initialGoldSignals.length > 0 ? (
+                initialGoldSignals.map((item) => {
+                  const isOpen = item.status === 'OPEN';
+                  const isBuy = item.type === 'BUY';
+                  const profitNum = parseFloat(item.profit || 0);
+                  const profitClass = profitNum >= 0 ? 'text-emerald-400' : 'text-rose-400';
+                  const profitSign = profitNum >= 0 ? '+' : '';
+                  return (
+                    <div class={`p-5 rounded-2xl ${isOpen ? 'bg-dark-950/80 border border-amber-500/30' : 'bg-dark-950/60 border border-white/5'} relative`}>
+                      <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                          <span class={`px-2.5 py-1 rounded-lg text-xs font-black ${isOpen ? (isBuy ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400') : 'bg-slate-700/50 text-slate-300'}`}>
+                            {isOpen ? `${item.type} NOW` : `${item.type} (CLOSED)`}
+                          </span>
+                          <span class="text-sm font-bold text-white mono">{item.symbol}</span>
+                          <span class="text-xs text-slate-400 mono">Vol: {item.volume || 0.1} lot</span>
+                        </div>
+                        <span class={`text-xs font-bold ${isOpen ? 'text-amber-400' : profitClass}`}>
+                          {isOpen ? 'RUNNING' : (profitNum >= 0 ? 'CHỐT LÃI' : 'CẮT LỖ')}
+                        </span>
+                      </div>
+                      <div class="grid grid-cols-4 gap-2 p-3 rounded-xl bg-white/[0.02] border border-white/5 mono text-xs mb-3">
+                        <div><span class="text-slate-500 block text-[10px]">ENTRY</span><span class="text-slate-200 font-bold">{item.entry || '---'}</span></div>
+                        <div><span class="text-slate-500 block text-[10px]">STOP LOSS</span><span class="text-rose-400 font-bold">{item.sl || '---'}</span></div>
+                        <div><span class="text-slate-500 block text-[10px]">{isOpen ? 'TP1' : 'GIÁ ĐÓNG'}</span><span class="text-emerald-400 font-bold">{isOpen ? (item.tp1 || '---') : (item.close_price || item.entry || '---')}</span></div>
+                        <div><span class="text-slate-500 block text-[10px]">{isOpen ? 'TP2' : 'KẾT QUẢ'}</span><span class={`font-bold ${isOpen ? 'text-emerald-400' : profitClass}`}>{isOpen ? (item.tp2 || 'Open') : `${profitSign}$${Math.abs(profitNum).toFixed(2)}`}</span></div>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div class="p-8 rounded-2xl bg-dark-950/60 border border-white/5 text-center">
+                  <p class="text-base font-bold text-white mb-1">Hệ Thống Đang Chờ Tín Hiệu MT5 Kế Tiếp</p>
+                  <p class="text-xs text-slate-400">Lệnh Vàng XAUUSD sẽ tự động hiển thị tại đây ngay khi khớp trên MT5 Real.</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div class="glass-card p-6 sm:p-7 rounded-3xl border border-cyan-500/30 bg-gradient-to-b from-dark-850 to-dark-900">
+            <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-11 h-11 rounded-2xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center text-xl font-bold border border-cyan-500/20">
+                  <i class="fa-brands fa-bitcoin"></i>
+                </span>
+                <div>
+                  <h3 class="text-lg sm:text-xl font-extrabold text-white">Kèo Crypto Futures VIP</h3>
+                  <span class="text-xs text-slate-400 flex items-center gap-1.5">
+                    <span id="liveBtcPrice" class="mono text-slate-300">BTC: Đang tải...</span>
+                    <span>•</span>
+                    <span id="liveEthPrice" class="mono text-slate-300">ETH: Đang tải...</span>
+                  </span>
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">TELEGRAM</span>
+            </div>
+
+            <div id="telegramCryptoContainer" class="space-y-3">
+              {initialCryptoSignals.length > 0 ? (
+                initialCryptoSignals.map((c) => {
+                  const isLong = (c.action || '').toUpperCase() === 'LONG';
+                  const tpText = Array.isArray(c.tps) ? c.tps.join(' - ') : c.tps;
+                  return (
+                    <div class="p-3.5 rounded-2xl bg-dark-950/80 border border-white/5">
+                      <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                          <span class={`px-2 py-0.5 rounded text-[10px] font-black ${isLong ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}`}>
+                            {c.action} {c.leverage || '20x'}
+                          </span>
+                          <span class="text-sm font-bold text-white mono">#{c.symbol}</span>
+                        </div>
+                        <span class="text-[11px] font-bold text-emerald-400">{c.status || 'RUNNING'}</span>
+                      </div>
+                      <div class="text-xs mono text-slate-300 flex justify-between bg-white/[0.02] p-2 rounded-lg">
+                        <span>Entry: <strong class="text-white">{c.entry || 'Market'}</strong></span>
+                        <span>SL: <strong class="text-rose-400">{c.sl || '---'}</strong></span>
+                        <span>TP: <strong class="text-emerald-400">{tpText || '---'}</strong></span>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div class="p-6 rounded-2xl bg-dark-950/80 border border-white/5 text-center text-xs text-slate-400">
+                  Đang đồng bộ danh sách tín hiệu Crypto VIP từ <a href="https://t.me/channelmcg" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">@channelmcg</a>...
+                </div>
+              )}
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-white/5 text-center">
+              <a href="https://t.me/channelmcg" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-xl font-bold text-xs bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 transition-all flex items-center justify-center gap-2">
+                Tham Gia Kênh Telegram Free (@channelmcg)
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Steps VIP Flow -->
+    <section id="vip-flow" class="py-20 bg-dark-950 border-t border-white/5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold/10 border border-gold/20 text-gold-400 text-xs font-bold mb-4">
+            QUY TRÌNH NHẬN TÍN HIỆU VIP MIỄN PHÍ
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-extrabold text-white">3 Bước Để Kích Hoạt Quyền Lợi VIP Trọn Đời</h2>
+          <p class="text-slate-400 text-base mt-3">Không thu phí hàng tháng. Toàn bộ vốn giao dịch nằm hoàn toàn trong tài khoản sàn của chính bạn.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+          <div class="glass-card p-8 rounded-3xl border border-white/10">
+            <div class="w-12 h-12 rounded-2xl bg-gold/20 text-gold-400 font-extrabold text-xl flex items-center justify-center mb-6">1</div>
+            <h3 class="text-xl font-bold text-white mb-2">Đăng Ký &amp; KYC Sàn Đối Tác</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mb-6">Chọn sàn giao dịch đối tác phù hợp và tạo tài khoản qua liên kết chính thức:</p>
+            <div class="space-y-3">
+              <a href="https://partner.bybit.com/b/80066" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 flex items-center justify-between">
+                <div><div class="text-sm font-bold text-white">Sàn BYBIT (Crypto Futures)</div><div class="text-[11px] text-slate-400">Phí thấp • Thanh khoản sâu</div></div>
+                <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i>
+              </a>
+              <a href="https://www.weex.com/en/register?vipCode=bur7" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 flex items-center justify-between">
+                <div><div class="text-sm font-bold text-white">Sàn WEEX (Futures &amp; Copytrade)</div><div class="text-[11px] text-slate-400">Ưu đãi bonus thành viên mới</div></div>
+                <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i>
+              </a>
+              <a href="https://puprime.org/forex-trading-account/?affid=27133479" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 flex items-center justify-between">
+                <div><div class="text-sm font-bold text-white">Sàn PU PRIME (Vàng XAU &amp; Forex)</div><div class="text-[11px] text-slate-400">Giấy phép ASIC • Spread vàng mỏng</div></div>
+                <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="glass-card p-8 rounded-3xl border border-white/10">
+            <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 text-cyan-400 font-extrabold text-xl flex items-center justify-center mb-6">2</div>
+            <h3 class="text-xl font-bold text-white mb-2">Nạp Vốn Tối Thiểu $100</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mb-6">Nạp vốn giao dịch tối thiểu $100 vào tài khoản sàn của chính bạn (khuyến nghị $500–$1,000 để đi volume an toàn).</p>
+            <div class="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 space-y-2 text-xs text-slate-200">
+              <div>✓ Vốn nằm 100% trong tài khoản của bạn.</div>
+              <div>✓ Chủ động nạp rút 24/7.</div>
+              <div>✓ Admin không bao giờ giữ hộ tiền.</div>
+            </div>
+          </div>
+
+          <div class="glass-card p-8 rounded-3xl border border-gold/30 flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 font-extrabold text-xl flex items-center justify-center mb-6">3</div>
+              <h3 class="text-xl font-bold text-white mb-2">Gửi UID Vào Kênh VIP</h3>
+              <p class="text-xs sm:text-sm text-slate-300 mb-6">Nhắn UID sàn cho Admin <strong class="text-white">@willrichus</strong> để được xác thực và mời vào nhóm tín hiệu VIP.</p>
+            </div>
+            <a href="https://t.me/willrichus" target="_blank" rel="noopener noreferrer" class="w-full py-4 rounded-xl font-extrabold text-sm bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-dark-950 text-center">
+              INBOX ADMIN DUYỆT VIP (@willrichus)
+            </a>
+          </div>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-amber-950/20 border border-amber-500/35 text-xs text-slate-300 leading-relaxed space-y-2">
+          <p class="font-bold text-amber-300 uppercase tracking-wider">⚠️ Cảnh Báo Rủi Ro Tài Chính &amp; Minh Bạch Đối Tác (YMYL)</p>
+          <p>
+            Kênh tín hiệu được vận hành bởi <a href="/vi/about/#tac-gia" class="text-emerald-400 hover:underline font-semibold">Mitch Capital Global (MCGCHANNEL)</a> — đơn vị công khai tài khoản thực trên <a href="https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:underline font-semibold">Myfxbook ID 12317041</a>. Mọi liên kết Bybit, WEEX, PU Prime đều là liên kết giới thiệu đối tác IB. Xem <a href="/vi/mien-tru-trach-nhiem/" class="text-amber-400 hover:underline font-semibold">Miễn Trừ Trách Nhiệm</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    async function fetchLiveCryptoPrices() {
+      try {
+        const res = await fetch('https://api.binance.com/api/v3/ticker/24hr?symbols=["BTCUSDT","ETHUSDT"]');
+        if (!res.ok) return;
+        const data = await res.json();
+        data.forEach((item) => {
+          const price = parseFloat(item.lastPrice).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          const change = parseFloat(item.priceChangePercent).toFixed(2);
+          const sign = parseFloat(change) >= 0 ? '+' : '';
+          const colorClass = parseFloat(change) >= 0 ? 'text-emerald-400' : 'text-rose-400';
+          if (item.symbol === 'BTCUSDT') {
+            const el = document.getElementById('liveBtcPrice');
+            if (el) el.innerHTML = `BTC $${price} <span class="${colorClass} text-[10px]">(${sign}${change}%)</span>`;
+          }
+          if (item.symbol === 'ETHUSDT') {
+            const el = document.getElementById('liveEthPrice');
+            if (el) el.innerHTML = `ETH $${price} <span class="${colorClass} text-[10px]">(${sign}${change}%)</span>`;
+          }
+        });
+      } catch (_) {}
+    }
+    fetchLiveCryptoPrices();
+    setInterval(fetchLiveCryptoPrices, 5000);
+
+    async function fetchLiveSignals() {
+      try {
+        const res = await fetch('https://signal.smarttrader.vip/api/signals');
+        if (!res.ok) return;
+        const data = await res.json();
+        const goldContainer = document.getElementById('mt5GoldContainer');
+        if (goldContainer && data && Array.isArray(data.gold_mt5) && data.gold_mt5.length > 0) {
+          goldContainer.innerHTML = data.gold_mt5.slice(0, 5).map((item) => {
+            const isOpen = item.status === 'OPEN';
+            const isBuy = item.type === 'BUY';
+            const typeClass = isBuy ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400';
+            const profitNum = parseFloat(item.profit || 0);
+            const profitClass = profitNum >= 0 ? 'text-emerald-400' : 'text-rose-400';
+            const profitSign = profitNum >= 0 ? '+' : '';
+            return `
+              <div class="p-5 rounded-2xl ${isOpen ? 'bg-dark-950/80 border border-amber-500/30' : 'bg-dark-950/60 border border-white/5'} relative">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-black ${isOpen ? typeClass : 'bg-slate-700/50 text-slate-300'}">${isOpen ? `${item.type} NOW` : `${item.type} (CLOSED)`}</span>
+                    <span class="text-sm font-bold text-white mono">${item.symbol}</span>
+                    <span class="text-xs text-slate-400 mono">Vol: ${item.volume || 0.1} lot</span>
+                  </div>
+                  <span class="text-xs font-bold ${isOpen ? 'text-amber-400' : profitClass}">${isOpen ? 'RUNNING' : (profitNum >= 0 ? 'CHỐT LÃI' : 'CẮT LỖ')}</span>
+                </div>
+                <div class="grid grid-cols-4 gap-2 p-3 rounded-xl bg-white/[0.02] border border-white/5 mono text-xs mb-3">
+                  <div><span class="text-slate-500 block text-[10px]">ENTRY</span><span class="text-slate-200 font-bold">${item.entry || '---'}</span></div>
+                  <div><span class="text-slate-500 block text-[10px]">STOP LOSS</span><span class="text-rose-400 font-bold">${item.sl || '---'}</span></div>
+                  <div><span class="text-slate-500 block text-[10px]">${isOpen ? 'TP1' : 'GIÁ ĐÓNG'}</span><span class="text-emerald-400 font-bold">${isOpen ? (item.tp1 || '---') : (item.close_price || item.entry || '---')}</span></div>
+                  <div><span class="text-slate-500 block text-[10px]">{isOpen ? 'TP2' : 'KẾT QUẢ'}</span><span class="font-bold ${isOpen ? 'text-emerald-400' : profitClass}">${isOpen ? (item.tp2 || 'Open') : `${profitSign}$${Math.abs(profitNum).toFixed(2)}`}</span></div>
+                </div>
+              </div>`;
+          }).join('');
+        }
+      } catch (_) {}
+    }
+    fetchLiveSignals();
+    setInterval(fetchLiveSignals, 5000);
+  </script>
+</Layout>

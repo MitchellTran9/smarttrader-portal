@@ -1,0 +1,131 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getPublishedArticles } from '../../lib/notion.js';
+
+const articles = await getPublishedArticles('Phân Tích Crypto và Gold', 'VI');
+
+const pageJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': 'https://smarttrader.vip/vi/phan-tich-crypto-va-gold/#webpage',
+    url: 'https://smarttrader.vip/vi/phan-tich-crypto-va-gold/',
+    name: 'Phân Tích Crypto và Gold (XAUUSD) Chuẩn SMC | Smart Trader VIP',
+    inLanguage: 'vi-VN',
+    isPartOf: { '@id': 'https://smarttrader.vip/vi/#website' }
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://smarttrader.vip/vi/' },
+      { '@type': 'ListItem', position: 2, name: 'Phân Tích Crypto và Gold', item: 'https://smarttrader.vip/vi/phan-tich-crypto-va-gold/' }
+    ]
+  }
+];
+---
+
+<Layout
+  lang="vi"
+  alternateUrl="/crypto-gold-analysis/"
+  activeNav="Phân tích Crypto và Gold"
+  title="Phân Tích Crypto và Gold (XAUUSD) Chuẩn SMC | Smart Trader VIP"
+  description="Nghiên cứu kỹ thuật chuyên sâu Vàng (XAUUSD) và Bitcoin theo phương pháp Smart Money Concept (SMC), Order Block và quản trị rủi ro Drawdown."
+  jsonLd={pageJsonLd}
+>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  </Fragment>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-400 mb-6">
+      <a href="/vi/" class="hover:text-amber-400 transition-colors">Trang chủ</a>
+      <span>/</span>
+      <span class="text-amber-400 font-medium">Phân Tích Crypto và Gold</span>
+    </nav>
+
+    <div class="mb-10 text-center max-w-3xl mx-auto">
+      <span class="text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-950/60 border border-amber-800/60 px-3 py-1 rounded-full">
+        Phân Tích Kỹ Thuật Chuyên Sâu
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-white mt-4 mb-3">
+        Phân Tích Crypto và Gold (XAUUSD)
+      </h1>
+      <p class="text-sm sm:text-base text-slate-400 leading-relaxed">
+        Giải mã dấu chân dòng tiền tổ chức: xác định khối Order Block, nhận diện bẫy quét thanh khoản Inducement và quản trị Drawdown nghiêm ngặt.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-12">
+      <div class="banner-card-cyan p-6 sm:p-7 rounded-3xl flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="banner-badge-cyan px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider">🤖 BOT EA MT5</span>
+            <span class="text-xs font-extrabold text-cyan-600 dark:text-cyan-400">Myfxbook ID 12317041</span>
+          </div>
+          <h2 class="banner-title text-xl sm:text-2xl font-extrabold mb-2">No Pain No Gain EA: Tự Động Hóa Vàng MT5</h2>
+          <p class="banner-desc text-xs sm:text-sm leading-relaxed mb-6">
+            Tài khoản thực xác thực công khai qua Myfxbook (Tăng trưởng ~+24.5%, Max Drawdown 5.63%, Đòn bẩy 1:500). Hỗ trợ chạy thử 1 tuần.
+          </p>
+        </div>
+        <div class="space-y-2.5">
+          <a href="https://t.me/willrichus" target="_blank" rel="noopener noreferrer" class="banner-cta-primary-cyan w-full py-3.5 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+            NHẬN DÙNG THỬ BOT 1 TUẦN MIỄN PHÍ
+          </a>
+          <a href="/vi/bot-ea-trading/" class="banner-cta-secondary w-full py-2.5 px-4 rounded-xl text-xs text-center block font-bold">
+            Xem Chiến Lược &amp; Hồ Sơ Myfxbook 12317041 →
+          </a>
+        </div>
+      </div>
+
+      <div class="banner-card-amber p-6 sm:p-7 rounded-3xl flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="banner-badge-amber px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider">👑 TÍN HIỆU SMC VIP</span>
+            <span class="text-xs font-extrabold text-amber-600 dark:text-amber-400">R:R 1:2.8+</span>
+          </div>
+          <h2 class="banner-title text-xl sm:text-2xl font-extrabold mb-2">Kênh Tín Hiệu Vàng &amp; Crypto Live MT5</h2>
+          <p class="banner-desc text-xs sm:text-sm leading-relaxed mb-6">
+            Bắn tín hiệu theo cấu trúc Order Block &amp; Liquidity Sweep kèm Entry, Stop Loss cứng và đa điểm chốt lời TP1/TP2.
+          </p>
+        </div>
+        <div class="space-y-2.5">
+          <a href="/vi/trading-signal-vip/" class="banner-cta-primary-amber w-full py-3.5 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+            XEM TÍN HIỆU REALTIME NGAY
+          </a>
+          <a href="https://t.me/channelmcg" target="_blank" rel="noopener noreferrer" class="banner-cta-secondary w-full py-2.5 px-4 rounded-xl text-xs text-center block font-bold">
+            Vào Kênh Telegram Miễn Phí (@channelmcg) →
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {articles.map((art) => (
+        <article class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-amber-500/40 transition-all flex flex-col justify-between group">
+          <div>
+            <div class="overflow-hidden rounded-xl aspect-video bg-slate-950 mb-4 border border-slate-800">
+              <a href={`/vi/p/${art.slug}/`}>
+                <img src={art.featuredImage} alt={art.title} width="1200" height="675" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" />
+              </a>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+              <span class="font-bold text-amber-400">Crypto &amp; Gold SMC</span>
+              <span>{art.date}</span>
+            </div>
+            <h2 class="text-lg font-extrabold text-white group-hover:text-amber-400 transition-colors leading-snug mb-2 line-clamp-2">
+              <a href={`/vi/p/${art.slug}/`}>{art.title}</a>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 line-clamp-3 leading-relaxed mb-4">
+              {art.summary}
+            </p>
+          </div>
+          <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+            <a href={`/vi/p/${art.slug}/`} class="text-amber-400 font-bold hover:underline">Đọc báo cáo chi tiết →</a>
+            <span class="text-slate-500">Mitch Capital Global</span>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,90 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const disclaimerJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': 'https://smarttrader.vip/disclaimer/#webpage',
+    url: 'https://smarttrader.vip/disclaimer/',
+    name: 'Financial Risk Disclaimer & Affiliate Disclosure | Smart Trader VIP',
+    inLanguage: 'en-US',
+    isPartOf: { '@id': 'https://smarttrader.vip/#website' }
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://smarttrader.vip/' },
+      { '@type': 'ListItem', position: 2, name: 'Disclaimer', item: 'https://smarttrader.vip/disclaimer/' }
+    ]
+  }
+];
+---
+
+<Layout
+  lang="en"
+  alternateUrl="/vi/mien-tru-trach-nhiem/"
+  activeNav=""
+  title="Financial Disclaimer & Affiliate Disclosure | Smart Trader VIP"
+  description="YMYL financial risk disclosure for Forex, Gold (XAUUSD), Crypto CFDs, MT5 Bot EAs, and partner broker IB relationships at Smart Trader VIP."
+  jsonLd={disclaimerJsonLd}
+>
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 py-14">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-400 mb-6">
+      <a href="/" class="hover:text-amber-400 transition-colors">Home</a>
+      <span>/</span>
+      <span class="text-amber-400 font-medium">Disclaimer</span>
+    </nav>
+
+    <div class="mb-10">
+      <span class="text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-950/60 border border-amber-800/60 px-3 py-1 rounded-full">
+        Legal &amp; YMYL Disclosure
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-white mt-4 mb-3">
+        Financial Risk Warning &amp; Affiliate Disclosure
+      </h1>
+      <p class="text-xs text-slate-400">
+        Editorial Operator: <strong class="text-slate-200">Mitch Capital Global</strong> • Last Updated: <time datetime="2026-12-10">Dec 10, 2026</time>
+      </p>
+    </div>
+
+    <div class="space-y-8 text-sm sm:text-base text-slate-300 leading-relaxed">
+      <div class="p-6 sm:p-8 rounded-2xl bg-amber-950/20 border border-amber-500/40">
+        <h2 class="text-xl font-bold text-amber-300 mb-3">1. High-Risk Leveraged Trading Warning</h2>
+        <p class="mb-3">
+          Trading foreign exchange (Forex), precious metals (Gold XAUUSD), CFDs, cryptocurrencies, and running automated <a href="/automated-bot-trading/" class="text-amber-400 hover:underline">MT5 Expert Advisors</a> or copy-trading systems involves <strong>a high level of risk</strong> and may not be suitable for all investors.
+        </p>
+        <p class="mb-3">
+          Leverage amplifies both potential gains and potential losses; you could lose part or all of your deposited capital. <strong>Never trade with money you cannot afford to lose.</strong>
+        </p>
+        <p>
+          <strong>Past performance is not indicative of future results.</strong> Historical figures referenced on <a href="https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">Myfxbook Portfolio No Pain No Gain 1 (ID: 12317041)</a> reflect live real-account executions at the time of inspection and fluctuate continuously under live market liquidity conditions.
+        </p>
+      </div>
+
+      <div class="p-6 sm:p-8 rounded-2xl bg-slate-900/70 border border-slate-800">
+        <h2 class="text-xl font-bold text-white mb-3">2. Informational Content Only (No Investment Advice)</h2>
+        <p class="mb-3">
+          All market briefings, technical SMC charts, and alerts displayed on <a href="/vip-trading-signals/" class="text-emerald-400 hover:underline">VIP Trading Signals</a> by <strong>Mitch Capital Global</strong> are published strictly for educational and informational purposes.
+        </p>
+        <p>
+          Nothing on Smart Trader VIP constitutes personalized financial, legal, or tax advice. You retain full custody and sole decision-making authority over deposits, lot sizes, and trades executed in your own brokerage account.
+        </p>
+      </div>
+
+      <div class="p-6 sm:p-8 rounded-2xl bg-slate-900/70 border border-slate-800">
+        <h2 class="text-xl font-bold text-white mb-3">3. Partner Broker &amp; IB Affiliate Disclosure</h2>
+        <p>
+          Links to partner platforms (PU Prime, Bybit, WEEX) are Introducing Broker (IB) / affiliate referral links. When traders register and execute volume through those links, <strong>Mitch Capital Global</strong> may earn partner rebates paid by the broker at zero additional spread or commission cost to the trader, allowing free community access to signals and EA onboarding.
+        </p>
+      </div>
+
+      <div class="pt-4 flex flex-wrap gap-3 text-xs">
+        <a href="/about/" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-700">About Mitch Capital Global</a>
+        <a href="/privacy-policy/" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-700">Privacy Policy</a>
+        <a href="/contact/" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">Contact Official Desk</a>
+      </div>
+    </div>
+  </section>
+</Layout>

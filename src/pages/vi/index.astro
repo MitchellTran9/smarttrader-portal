@@ -1,0 +1,268 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getPublishedArticles, getCategoryUrl, getCategoryLabel } from '../../lib/notion.js';
+
+const allArticles = await getPublishedArticles(null, 'VI');
+const heroArticle = allArticles[0] || null;
+const subFeatures = allArticles.slice(1, 4);
+
+const financeNews = allArticles.filter((a) => a.category === 'Tin Tức Thị Trường Tài Chính').slice(0, 4);
+const analysisArticles = allArticles.filter((a) => a.category === 'Phân Tích Crypto và Gold').slice(0, 4);
+
+const homeJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': 'https://smarttrader.vip/#organization',
+    name: 'Smart Trader VIP - Mitch Capital Global',
+    alternateName: 'MCGCHANNEL',
+    url: 'https://smarttrader.vip/vi/',
+    logo: {
+      '@type': 'ImageObject',
+      url: 'https://smarttrader.vip/banner.jpg'
+    },
+    sameAs: [
+      'https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041',
+      'https://t.me/channelmcg',
+      'https://t.me/willrichus'
+    ]
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': 'https://smarttrader.vip/vi/#website',
+    url: 'https://smarttrader.vip/vi/',
+    name: 'Smart Trader VIP (Tiếng Việt)',
+    inLanguage: 'vi-VN',
+    publisher: { '@id': 'https://smarttrader.vip/#organization' }
+  }
+];
+---
+
+<Layout
+  lang="vi"
+  alternateUrl="/"
+  activeNav="Home"
+  title="Tin Tài Chính, Phân Tích Crypto & Gold, Bot EA MT5 | Smart Trader VIP"
+  description="Hệ sinh thái giao dịch tài chính Smart Trader VIP do Mitch Capital Global vận hành: Tin tức thị trường tài chính 24/7, phân tích SMC Vàng & Crypto, Trading Signal VIP và Bot EA MT5."
+  jsonLd={homeJsonLd}
+>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  </Fragment>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-4">
+    <div class="text-center max-w-4xl mx-auto">
+      <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight">
+        Tin Tài Chính Toàn Cầu, Phân Tích Vàng/Crypto &amp; Giải Pháp Bot EA MT5
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-400 mt-1.5">
+        Theo dõi tin vĩ mô 24/7, kịch bản Smart Money Vàng XAUUSD &amp; Bitcoin, Tín hiệu VIP realtime và Bot EA MT5 kiểm chứng Myfxbook ID 12317041.
+      </p>
+    </div>
+  </section>
+
+  <!-- MASTER GRID -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-8 space-y-8">
+        {heroArticle ? (
+          <article class="p-6 sm:p-7 rounded-3xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/40 transition-all duration-300 shadow-2xl group">
+            <div class="flex flex-wrap items-center gap-3 mb-5">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                TIN TIÊU ĐIỂM
+              </span>
+              <a href={getCategoryUrl(heroArticle.category, 'VI')} class="text-xs font-bold text-amber-400 bg-amber-950/60 border border-amber-800/60 px-3 py-1 rounded-full">
+                {getCategoryLabel(heroArticle.category, 'VI')}
+              </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-7 overflow-hidden rounded-2xl aspect-video bg-slate-950 border border-slate-800 shadow-inner">
+                <a href={`/vi/p/${heroArticle.slug}/`} class="block w-full h-full relative group">
+                  <img
+                    src={heroArticle.featuredImage}
+                    alt={heroArticle.title}
+                    width="1200"
+                    height="675"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    loading="eager"
+                    decoding="async"
+                  />
+                </a>
+              </div>
+              <div class="md:col-span-5 flex flex-col justify-between h-full">
+                <div>
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-white group-hover:text-amber-400 transition-colors leading-snug mb-3">
+                    <a href={`/vi/p/${heroArticle.slug}/`}>{heroArticle.title}</a>
+                  </h2>
+                  <p class="text-xs sm:text-sm text-slate-300 line-clamp-4 leading-relaxed mb-4">
+                    {heroArticle.summary}
+                  </p>
+                </div>
+                <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                  <span>🕒 {heroArticle.date || 'Mới cập nhật'}</span>
+                  <a href={`/vi/p/${heroArticle.slug}/`} class="text-amber-400 font-bold hover:underline">Đọc báo cáo →</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        ) : (
+          <div class="p-8 text-center bg-slate-900 rounded-3xl border border-slate-800 text-slate-400">
+            Đang tải dữ liệu thị trường...
+          </div>
+        )}
+
+        <div>
+          <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-800">
+            <h2 class="text-xs sm:text-sm font-extrabold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span>PHÂN TÍCH &amp; BẢN TIN NỔI BẬT</span>
+            </h2>
+            <span class="text-xs text-slate-400">Cập nhật tự động 24/7</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            {subFeatures.map((art) => (
+              <article class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 hover:border-amber-500/40 transition-all flex flex-col justify-between group shadow-lg">
+                <div>
+                  <div class="overflow-hidden rounded-xl aspect-video bg-slate-950 mb-3 border border-slate-800">
+                    <a href={`/vi/p/${art.slug}/`}>
+                      <img src={art.featuredImage} alt={art.title} width="1200" height="675" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" />
+                    </a>
+                  </div>
+                  <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider mb-1">{getCategoryLabel(art.category, 'VI')}</div>
+                  <h3 class="text-sm font-bold text-white group-hover:text-amber-400 transition-colors leading-snug line-clamp-2 mb-2">
+                    <a href={`/vi/p/${art.slug}/`}>{art.title}</a>
+                  </h3>
+                </div>
+                <div class="pt-2 border-t border-slate-800/60 flex items-center justify-between text-[11px] text-slate-400">
+                  <span>{art.date}</span>
+                  <a href={`/vi/p/${art.slug}/`} class="text-slate-300 hover:text-amber-400 font-semibold">Đọc →</a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR PURE TRADING -->
+      <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+        <div class="banner-card-cyan p-6 rounded-3xl relative overflow-hidden group">
+          <div class="flex items-center justify-between mb-4">
+            <span class="banner-badge-cyan px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5">
+              🤖 BOT EA MT5
+            </span>
+            <span class="text-xs text-cyan-600 dark:text-cyan-400 font-extrabold">Myfxbook DD 5.63%</span>
+          </div>
+          <h2 class="banner-title text-lg font-extrabold mb-2">Bot EA Vàng: No Pain No Gain</h2>
+          <p class="banner-desc text-xs leading-relaxed mb-5">
+            Tài khoản thực MT5 xác thực Myfxbook (ID 12317041 — Tăng trưởng ~+24.5%, Max DD 5.63%). Tặng 1 tuần chạy thử!
+          </p>
+          <div class="space-y-2.5">
+            <a href="https://t.me/willrichus" target="_blank" rel="noopener noreferrer" class="banner-cta-primary-cyan w-full py-3 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+              NHẬN DÙNG THỬ 1 TUẦN (@willrichus)
+            </a>
+            <a href="/vi/bot-ea-trading/" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center block font-bold">
+              Xem Chi Tiết &amp; Lịch Sử Myfxbook 12317041 →
+            </a>
+          </div>
+        </div>
+
+        <div class="banner-card-amber p-6 rounded-3xl relative overflow-hidden group">
+          <div class="flex items-center justify-between mb-4">
+            <span class="banner-badge-amber px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5">
+              👑 SMC VIP SIGNALS
+            </span>
+            <span class="text-xs text-amber-600 dark:text-amber-400 font-extrabold">R:R 1:2.8+</span>
+          </div>
+          <h2 class="banner-title text-lg font-extrabold mb-2">Tín Hiệu VIP Vàng &amp; Crypto</h2>
+          <p class="banner-desc text-xs leading-relaxed mb-5">
+            Đồng bộ lệnh realtime từ MT5. Tham gia miễn phí khi đăng ký qua sàn đối tác uy tín.
+          </p>
+          <div class="space-y-2.5">
+            <a href="/vi/trading-signal-vip/" class="banner-cta-primary-amber w-full py-3 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+              XEM BẢNG TÍN HIỆU REALTIME
+            </a>
+            <a href="https://t.me/channelmcg" target="_blank" rel="noopener noreferrer" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center block font-bold">
+              Vào Kênh Telegram Free (@channelmcg) →
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SECTION: TIN TỨC THỊ TRƯỜNG TÀI CHÍNH -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 border-t border-slate-800/80">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-blue-400">VĨ MÔ &amp; DÒNG TIỀN 24/7</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">📰 Tin Tức Thị Trường Tài Chính</h2>
+      </div>
+      <a href="/vi/tin-tuc-thi-truong-tai-chinh/" class="text-xs font-bold text-blue-400 hover:underline">
+        Xem tất cả Tin Tức Tài Chính →
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+      {financeNews.map((art) => (
+        <article class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-blue-500/40 transition-all flex flex-col justify-between group">
+          <div>
+            <div class="overflow-hidden rounded-xl aspect-video bg-slate-950 mb-3 border border-slate-800">
+              <a href={`/vi/p/${art.slug}/`}>
+                <img src={art.featuredImage} alt={art.title} width="1200" height="675" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" />
+              </a>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+              <span class="text-blue-400 font-bold">Tin Tài Chính</span>
+              <span>{art.date}</span>
+            </div>
+            <h3 class="text-sm font-bold text-white group-hover:text-blue-400 transition-colors leading-snug line-clamp-2 mb-2">
+              <a href={`/vi/p/${art.slug}/`}>{art.title}</a>
+            </h3>
+            <p class="text-xs text-slate-400 line-clamp-2 mb-3">{art.summary}</p>
+          </div>
+          <a href={`/vi/p/${art.slug}/`} class="text-xs font-bold text-blue-400 hover:underline pt-2 border-t border-slate-800/60">Đọc bản tin →</a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- SECTION: PHÂN TÍCH CRYPTO VÀ GOLD -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 border-t border-slate-800/80">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">CHIẾN LƯỢC SMART MONEY</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">📊 Phân Tích Crypto và Gold (XAUUSD)</h2>
+      </div>
+      <a href="/vi/phan-tich-crypto-va-gold/" class="text-xs font-bold text-amber-400 hover:underline">
+        Xem tất cả Phân Tích Crypto &amp; Gold →
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {analysisArticles.map((art) => (
+        <article class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-amber-500/40 transition-all flex flex-col justify-between group">
+          <div>
+            <div class="overflow-hidden rounded-xl aspect-video bg-slate-950 mb-3 border border-slate-800">
+              <a href={`/vi/p/${art.slug}/`}>
+                <img src={art.featuredImage} alt={art.title} width="1200" height="675" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" />
+              </a>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+              <span class="text-amber-400 font-bold">Crypto &amp; Gold</span>
+              <span>{art.date}</span>
+            </div>
+            <h3 class="text-sm font-bold text-white group-hover:text-amber-400 transition-colors leading-snug line-clamp-2 mb-2">
+              <a href={`/vi/p/${art.slug}/`}>{art.title}</a>
+            </h3>
+            <p class="text-xs text-slate-400 line-clamp-2 mb-3">{art.summary}</p>
+          </div>
+          <a href={`/vi/p/${art.slug}/`} class="text-xs font-bold text-amber-400 hover:underline pt-2 border-t border-slate-800/60">Xem phân tích →</a>
+        </article>
+      ))}
+    </div>
+  </section>
+</Layout>

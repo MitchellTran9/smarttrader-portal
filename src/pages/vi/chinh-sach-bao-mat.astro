@@ -1,0 +1,79 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const privacyJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': 'https://smarttrader.vip/vi/chinh-sach-bao-mat/#webpage',
+    url: 'https://smarttrader.vip/vi/chinh-sach-bao-mat/',
+    name: 'Chính Sách Bảo Mật & Quyền Riêng Tư | Smart Trader VIP',
+    inLanguage: 'vi-VN',
+    isPartOf: { '@id': 'https://smarttrader.vip/vi/#website' }
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://smarttrader.vip/vi/' },
+      { '@type': 'ListItem', position: 2, name: 'Chính Sách Bảo Mật', item: 'https://smarttrader.vip/vi/chinh-sach-bao-mat/' }
+    ]
+  }
+];
+---
+
+<Layout
+  lang="vi"
+  alternateUrl="/privacy-policy/"
+  activeNav=""
+  title="Chính Sách Bảo Mật & Quyền Riêng Tư | Smart Trader VIP"
+  description="Chính sách bảo mật dữ liệu và quyền riêng tư khi truy cập website Smart Trader VIP do Mitch Capital Global vận hành."
+  jsonLd={privacyJsonLd}
+>
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 py-14">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-400 mb-6">
+      <a href="/vi/" class="hover:text-amber-400 transition-colors">Trang chủ</a>
+      <span>/</span>
+      <span class="text-emerald-400 font-medium">Chính Sách Bảo Mật</span>
+    </nav>
+
+    <div class="mb-10">
+      <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-3 py-1 rounded-full">
+        Quyền Riêng Tư
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-white mt-4 mb-3">
+        Chính Sách Bảo Mật Thông Tin
+      </h1>
+      <p class="text-xs text-slate-400">
+        Đơn vị quản lý: <strong class="text-slate-200">Mitch Capital Global</strong> • Cập nhật lần cuối: <time datetime="2026-12-10">10/12/2026</time>
+      </p>
+    </div>
+
+    <div class="space-y-6 text-sm sm:text-base text-slate-300 leading-relaxed">
+      <div class="p-6 sm:p-8 rounded-2xl bg-slate-900/70 border border-slate-800">
+        <h2 class="text-xl font-bold text-white mb-3">1. Dữ Liệu Website Thu Thập</h2>
+        <p class="mb-3">
+          <strong>Smart Trader VIP (smarttrader.vip)</strong> chạy trên kiến trúc tĩnh (Static Site) qua Cloudflare Pages và <strong>không yêu cầu tạo tài khoản</strong> hay thu thập mật khẩu/thông tin ngân hàng trên website.
+        </p>
+        <ul class="list-disc ml-6 space-y-2">
+          <li><strong>LocalStorage:</strong> Chỉ lưu lựa chọn giao diện Sáng/Tối trên trình duyệt của bạn.</li>
+          <li><strong>Thống kê ẩn danh:</strong> Cloudflare Web Analytics đo tốc độ tải trang mà không dùng cookie theo dõi chéo trang.</li>
+        </ul>
+      </div>
+
+      <div class="p-6 sm:p-8 rounded-2xl bg-slate-900/70 border border-slate-800">
+        <h2 class="text-xl font-bold text-white mb-3">2. Cam Kết Bảo Mật Tài Khoản Giao Dịch</h2>
+        <p>
+          Khi hỗ trợ cài đặt <a href="/vi/bot-ea-trading/" class="text-cyan-400 hover:underline">Bot EA MT5</a> hoặc kích hoạt <a href="/vi/trading-signal-vip/" class="text-amber-400 hover:underline">Trading Signal VIP</a>, <strong>Mitch Capital Global</strong> tuyệt đối không yêu cầu mật khẩu rút tiền hay giữ hộ vốn khách hàng.
+        </p>
+      </div>
+
+      <div class="p-6 sm:p-8 rounded-2xl bg-slate-900/70 border border-slate-800">
+        <h2 class="text-xl font-bold text-white mb-3">3. Liên Hệ Về Quyền Riêng Tư</h2>
+        <p>
+          Vui lòng liên hệ tại <a href="/vi/lien-he/" class="text-emerald-400 hover:underline font-semibold">Liên Hệ Chính Thức</a> hoặc nhắn <a href="https://t.me/willrichus" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">@willrichus</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</Layout>

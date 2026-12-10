@@ -1,0 +1,283 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import {
+  getPublishedArticles,
+  getArticleBySlug,
+  getCategoryUrl,
+  getCategoryLabel,
+  renderBlockToHtml,
+  estimateReadingTimeMinutes
+} from '../../../lib/notion.js';
+
+export async function getStaticPaths() {
+  const articles = await getPublishedArticles(null, 'VI');
+  const seen = new Set();
+  return articles
+    .filter((art) => {
+      if (seen.has(art.slug)) return false;
+      seen.add(art.slug);
+      return true;
+    })
+    .map((art) => {
+      const sameCategory = articles.filter((a) => a.slug !== art.slug && a.category === art.category);
+      const others = articles.filter((a) => a.slug !== art.slug && a.category !== art.category);
+      const related = [...sameCategory, ...others].slice(0, 3);
+      return {
+        params: { slug: art.slug },
+        props: { articleSummary: art, relatedArticles: related }
+      };
+    });
+}
+
+const { slug } = Astro.params;
+const { articleSummary, relatedArticles = [] } = Astro.props;
+const article = await getArticleBySlug(slug, articleSummary, 'VI');
+
+if (!article) {
+  throw new Error(`[Build Guard] Failed to load VI article content for slug: ${slug}`);
+}
+
+const categoryUrl = getCategoryUrl(article.category, 'VI');
+const categoryLabel = getCategoryLabel(article.category, 'VI');
+const readingMinutes = estimateReadingTimeMinutes(article.blocks);
+const alternateUrl = article.alternateSlug
+  ? `/p/${article.alternateSlug}/`
+  : getCategoryUrl(article.category, 'EN');
+const emitHreflang = Boolean(article.alternateSlug);
+
+function buildSeoTitle(rawTitle: string, customSeoTitle: string) {
+  const suffix = ' | Smart Trader VIP';
+  const maxCoreLen = 46;
+  const source = (customSeoTitle || rawTitle || '').trim();
+  if (source.length <= maxCoreLen) return `${source}${suffix}`;
+  const trimmed = source.slice(0, maxCoreLen);
+  const lastSpace = trimmed.lastIndexOf(' ');
+  const cleanCore = (lastSpace > 24 ? trimmed.slice(0, lastSpace) : trimmed).replace(/[\s:\-–|,]+$/, '');
+  return `${cleanCore}${suffix}`;
+}
+
+const pageTitle = buildSeoTitle(article.title, article.seoTitle);
+const canonicalArticleUrl = `https://smarttrader.vip/vi/p/${article.slug}/`;
+const absoluteImage = article.featuredImage
+  ? (article.featuredImage.startsWith('http') ? article.featuredImage : `https://smarttrader.vip${article.featuredImage}`)
+  : 'https://smarttrader.vip/banner.jpg';
+const datePublishedIso = article.date ? `${article.date}T08:00:00+07:00` : new Date().toISOString();
+const dateModifiedIso = article.dateModified ? `${article.dateModified}T08:00:00+07:00` : datePublishedIso;
+
+const articleJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': `${canonicalArticleUrl}#article`,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonicalArticleUrl
+    },
+    headline: article.title,
+    description: article.summary || article.title,
+    image: [absoluteImage],
+    datePublished: datePublishedIso,
+    dateModified: dateModifiedIso,
+    inLanguage: 'vi-VN',
+    author: {
+      '@type': 'Organization',
+      name: 'Mitch Capital Global',
+      alternateName: 'MCGCHANNEL',
+      url: 'https://smarttrader.vip/vi/about/#tac-gia',
+      sameAs: [
+        'https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041',
+        'https://t.me/channelmcg'
+      ]
+    },
+    publisher: {
+      '@type': 'Organization',
+      '@id': 'https://smarttrader.vip/#organization',
+      name: 'Smart Trader VIP',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://smarttrader.vip/banner.jpg'
+      }
+    }
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://smarttrader.vip/vi/' },
+      { '@type': 'ListItem', position: 2, name: categoryLabel, item: `https://smarttrader.vip${categoryUrl}` },
+      { '@type': 'ListItem', position: 3, name: article.title, item: canonicalArticleUrl }
+    ]
+  }
+];
+---
+
+<Layout
+  lang="vi"
+  alternateUrl={alternateUrl}
+  emitHreflang={emitHreflang}
+  ogType="article"
+  title={pageTitle}
+  description={article.summary || article.title}
+  image={article.featuredImage || '/banner.jpg'}
+  activeNav={categoryLabel === 'Tin Tức Thị Trường Tài Chính' ? 'Tin tức thị trường tài chính' : 'Phân tích Crypto và Gold'}
+  jsonLd={articleJsonLd}
+>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <meta property="article:published_time" content={datePublishedIso} />
+    <meta property="article:modified_time" content={dateModifiedIso} />
+  </Fragment>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+    <nav aria-label="Breadcrumb" class="flex items-center space-x-2 text-xs text-slate-400 mb-8">
+      <a href="/vi/" class="hover:text-amber-400 transition-colors">Trang chủ</a>
+      <span>/</span>
+      <a href={categoryUrl} class="text-amber-400 font-medium hover:underline">{categoryLabel}</a>
+      <span>/</span>
+      <span class="text-slate-500 truncate max-w-[240px] sm:max-w-md">{article.title}</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <article class="lg:col-span-8">
+        <header class="mb-8 pb-8 border-b border-slate-800">
+          <div class="inline-block px-3 py-1 rounded-full bg-amber-950/80 border border-amber-800/80 text-amber-400 text-xs font-bold uppercase tracking-wider mb-4">
+            {categoryLabel}
+          </div>
+          <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight mb-4">
+            {article.title}
+          </h1>
+          <div class="flex flex-wrap items-center text-xs text-slate-400 gap-x-4 gap-y-2">
+            <span>📅 Đăng ngày: <time datetime={datePublishedIso}>{article.date || 'Mới cập nhật'}</time></span>
+            <span>•</span>
+            <span>🔄 Cập nhật: <time datetime={dateModifiedIso}>{article.dateModified || article.date || 'Mới cập nhật'}</time></span>
+            <span>•</span>
+            <span>⏱️ Thời lượng đọc: {readingMinutes} phút</span>
+            <span>•</span>
+            <a href="/vi/about/#tac-gia" class="text-amber-400 font-semibold hover:underline">
+              Tác giả: Mitch Capital Global (MCGCHANNEL)
+            </a>
+          </div>
+
+          {article.featuredImage && (
+            <div class="mt-6 rounded-2xl overflow-hidden aspect-video bg-slate-950 border border-slate-800 shadow-2xl">
+              <img src={article.featuredImage} alt={article.title} width="1200" height="675" class="w-full h-full object-cover" loading="eager" decoding="async" />
+            </div>
+          )}
+
+          {article.summary && (
+            <div class="mt-6 p-5 rounded-2xl bg-slate-900/90 border-l-4 border-amber-500 text-slate-200 text-sm sm:text-base leading-relaxed italic shadow-inner">
+              {article.summary}
+            </div>
+          )}
+
+          {article.alternateSlug && (
+            <div class="mt-4 text-xs text-slate-400">
+              🌐 Phiên bản Tiếng Anh:{' '}
+              <a href={`/p/${article.alternateSlug}/`} class="text-emerald-400 hover:underline font-semibold" hreflang="en">
+                Read English Edition →
+              </a>
+            </div>
+          )}
+        </header>
+
+        <div class="prose prose-invert max-w-none text-slate-300 text-base leading-relaxed">
+          {article.blocks.map((block) => (
+            <Fragment set:html={renderBlockToHtml(block, { lang: 'VI' })} />
+          ))}
+        </div>
+
+        <div class="mt-8 p-5 rounded-2xl bg-amber-950/20 border border-amber-500/30 text-xs text-slate-300 leading-relaxed">
+          <p class="font-bold text-amber-300 mb-1">⚠️ Miễn Trừ Trách Nhiệm Tài Chính (YMYL Risk Warning):</p>
+          <p>
+            Nội dung trên do <strong class="text-white">Mitch Capital Global</strong> biên soạn chỉ nhằm mục đích chia sẻ kiến thức phân tích kỹ thuật, không phải lời khuyên đầu tư. Kết quả kiểm chứng quá khứ trên <a href="https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">Myfxbook ID 12317041</a> không đảm bảo lợi nhuận tương lai. Đọc đầy đủ <a href="/vi/mien-tru-trach-nhiem/" class="text-amber-400 hover:underline font-semibold">Miễn Trừ Trách Nhiệm</a>.
+          </p>
+        </div>
+
+        <div class="mt-8 p-6 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Hồ Sơ Tác Giả &amp; Kiểm Chứng</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-white mt-1">Mitch Capital Global (MCGCHANNEL)</h2>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed max-w-xl">
+              Đội ngũ nghiên cứu chiến lược SMC Vàng/Crypto, vận hành hệ thống Bot EA MT5 xác thực công khai trên Myfxbook ID 12317041 (Real MT5, Max DD 5.63%).
+            </p>
+          </div>
+          <div class="flex flex-col gap-2 shrink-0 w-full sm:w-auto">
+            <a href="/vi/about/#tac-gia" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold text-center border border-slate-700">Hồ sơ tác giả →</a>
+            <a href="https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-amber-500/15 text-amber-300 text-xs font-bold text-center border border-amber-500/30">Myfxbook 12317041 →</a>
+          </div>
+        </div>
+
+        {relatedArticles.length > 0 && (
+          <section class="mt-12 pt-8 border-t border-slate-800">
+            <h2 class="text-lg sm:text-xl font-extrabold text-white mb-5">Bài Viết Liên Quan Cùng Chủ Đề</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {relatedArticles.map((rel) => (
+                <article class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-amber-500/40 transition-all flex flex-col justify-between group">
+                  <div>
+                    <div class="overflow-hidden rounded-xl aspect-video bg-slate-950 mb-3 border border-slate-800">
+                      <a href={`/vi/p/${rel.slug}/`}>
+                        <img src={rel.featuredImage} alt={rel.title} width="1200" height="675" class="w-full h-full object-cover" loading="lazy" decoding="async" />
+                      </a>
+                    </div>
+                    <h3 class="text-xs sm:text-sm font-bold text-white group-hover:text-amber-400 transition-colors line-clamp-2 mb-2">
+                      <a href={`/vi/p/${rel.slug}/`}>{rel.title}</a>
+                    </h3>
+                  </div>
+                  <div class="text-[11px] text-slate-400 flex items-center justify-between pt-2 border-t border-slate-800/60">
+                    <span>{rel.date}</span>
+                    <a href={`/vi/p/${rel.slug}/`} class="text-amber-400 font-semibold hover:underline">Đọc →</a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <div class="mt-10 flex justify-between items-center text-xs text-slate-400">
+          <a href={categoryUrl} class="hover:text-amber-400 transition-colors">← Quay lại {categoryLabel}</a>
+          <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="hover:text-amber-400 transition-colors">Lên đầu trang ↑</a>
+        </div>
+      </article>
+
+      <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+        <div class="banner-card-cyan p-6 rounded-3xl">
+          <div class="flex items-center justify-between mb-4">
+            <span class="banner-badge-cyan px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider">🤖 BOT EA MT5</span>
+            <span class="text-xs text-cyan-600 dark:text-cyan-400 font-extrabold">Myfxbook DD 5.63%</span>
+          </div>
+          <h2 class="banner-title text-lg font-extrabold mb-2">Bot EA Vàng: No Pain No Gain</h2>
+          <p class="banner-desc text-xs leading-relaxed mb-5">
+            Tài khoản thực MT5 xác thực Myfxbook (ID 12317041 — Gain ~+24.5%, DD 5.63%). Tặng 1 tuần chạy thử!
+          </p>
+          <div class="space-y-2.5">
+            <a href="https://t.me/willrichus" target="_blank" rel="noopener noreferrer" class="banner-cta-primary-cyan w-full py-3 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider flex items-center justify-center">
+              NHẬN DÙNG THỬ 1 TUẦN (@willrichus)
+            </a>
+            <a href="/vi/bot-ea-trading/" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center block font-bold">
+              Xem Lịch Sử Myfxbook 12317041 →
+            </a>
+          </div>
+        </div>
+
+        <div class="banner-card-amber p-6 rounded-3xl">
+          <div class="flex items-center justify-between mb-4">
+            <span class="banner-badge-amber px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider">👑 SMC VIP SIGNALS</span>
+            <span class="text-xs text-amber-600 dark:text-amber-400 font-extrabold">R:R 1:2.8+</span>
+          </div>
+          <h2 class="banner-title text-lg font-extrabold mb-2">Tín Hiệu VIP Vàng &amp; Crypto</h2>
+          <p class="banner-desc text-xs leading-relaxed mb-5">
+            Đồng bộ Webhook MT5 realtime. Tham gia miễn phí trọn đời qua sàn đối tác.
+          </p>
+          <div class="space-y-2.5">
+            <a href="/vi/trading-signal-vip/" class="banner-cta-primary-amber w-full py-3 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider flex items-center justify-center">
+              XEM BẢNG TÍN HIỆU LIVE
+            </a>
+            <a href="https://t.me/channelmcg" target="_blank" rel="noopener noreferrer" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center block font-bold">
+              Vào Kênh Telegram Free (@channelmcg) →
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Layout>
