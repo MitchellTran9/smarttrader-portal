@@ -6,8 +6,13 @@ const allArticles = await getPublishedArticles(null, 'EN');
 const heroArticle = allArticles[0] || null;
 const subFeatures = allArticles.slice(1, 4);
 
-const financeNews = allArticles.filter((a) => a.category === 'Tin Tức Thị Trường Tài Chính').slice(0, 4);
-const analysisArticles = allArticles.filter((a) => a.category === 'Phân Tích Crypto và Gold').slice(0, 4);
+const featuredSlugs = new Set([heroArticle?.slug, ...subFeatures.map((a) => a.slug)].filter(Boolean));
+const rawFin = allArticles.filter((a) => a.category === 'Tin Tức Thị Trường Tài Chính');
+const rawAna = allArticles.filter((a) => a.category === 'Phân Tích Crypto và Gold');
+const freshFin = rawFin.filter((a) => !featuredSlugs.has(a.slug));
+const freshAna = rawAna.filter((a) => !featuredSlugs.has(a.slug));
+const financeNews = (freshFin.length >= 4 ? freshFin : [...freshFin, ...rawFin.filter((a) => featuredSlugs.has(a.slug))]).slice(0, 4);
+const analysisArticles = (freshAna.length >= 4 ? freshAna : [...freshAna, ...rawAna.filter((a) => featuredSlugs.has(a.slug))]).slice(0, 4);
 
 const homeJsonLd = [
   {
@@ -43,23 +48,25 @@ const homeJsonLd = [
   lang="en"
   alternateUrl="/vi/"
   activeNav="Home"
-  title="Smart Trader VIP - MT5 EA Bots, Live SMC Signals & Market News"
-  description="Global quantitative trading hub by Mitch Capital Global: Live Gold & Crypto VIP signals, MT5 Expert Advisors audited on Myfxbook ID 12317041, and 24/7 financial news."
+  title="MT5 Gold Bot EA & Live SMC Signals | Smart Trader VIP"
+  description="Audited Gold XAUUSD MT5 EA Bots (Myfxbook #12317041, Max DD 5.63%), real-time SMC trading signals, and 24/7 macro market news."
   jsonLd={homeJsonLd}
 >
-  <Fragment slot="head">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  </Fragment>
-
   <!-- Primary Editorial Masthead -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-4">
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-3">
     <div class="text-center max-w-4xl mx-auto">
       <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight">
-        Institutional Bot EA Trading, Live SMC Signals &amp; Macro Financial Desk
+        Institutional Bot EA Trading, Live SMC Signals &amp; Macro News
       </h1>
       <p class="text-xs sm:text-sm text-slate-400 mt-1.5">
-        Audited MT5 Gold (XAUUSD) automation via Myfxbook ID 12317041, real-time Smart Money order flow, and 24/7 macro market intelligence.
+        Audited MT5 Gold (XAUUSD) automation on Myfxbook #12317041 (DD 5.63%), live Smart Money order flow, and 24/7 financial briefings.
       </p>
+      <div class="flex flex-wrap items-center justify-center gap-2 mt-3 text-xs">
+        <a href="/financial-news/" class="px-3 py-1 rounded-full bg-blue-950/60 border border-blue-800/60 text-blue-300 hover:border-blue-500 font-semibold transition-colors">📰 Financial News</a>
+        <a href="/crypto-gold-analysis/" class="px-3 py-1 rounded-full bg-amber-950/60 border border-amber-700/60 text-amber-300 hover:border-amber-500 font-semibold transition-colors">📊 Crypto &amp; Gold SMC</a>
+        <a href="/vip-trading-signals/" class="px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-800/60 text-emerald-300 hover:border-emerald-500 font-semibold transition-colors">⚡ Live VIP Signals</a>
+        <a href="/automated-bot-trading/" class="px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-800/60 text-cyan-300 hover:border-cyan-500 font-semibold transition-colors">🤖 Bot EA #12317041</a>
+      </div>
     </div>
   </section>
 
@@ -197,7 +204,7 @@ const homeJsonLd = [
               rel="noopener noreferrer"
               class="banner-cta-primary-cyan w-full py-3 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 transform hover:scale-[1.02] active:scale-[0.98]"
             >
-              <i class="fa-solid fa-gift text-sm"></i>
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12m-9-7h18M12 8a2.5 2.5 0 1 1 2.5-2.5c0 1.4-2.5 2.5-2.5 2.5zm0 0a2.5 2.5 0 1 0-2.5-2.5C9.5 6.9 12 8 12 8z"/></svg>
               <span>CLAIM 1-WEEK FREE TRIAL (@willrichus)</span>
             </a>
 
@@ -207,6 +214,11 @@ const homeJsonLd = [
             >
               Review Myfxbook ID 12317041 Audit →
             </a>
+
+            <div class="pt-2.5 border-t border-slate-800/70 flex items-center justify-between gap-2 text-[11px] font-semibold">
+              <a href="https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:underline">📊 Myfxbook #12317041 ↗</a>
+              <a href="https://puprime.org/forex-trading-account/?affid=27133479" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">⚡ PU Prime MT5 ↗</a>
+            </div>
           </div>
         </div>
 
@@ -232,7 +244,7 @@ const homeJsonLd = [
               href="/vip-trading-signals/"
               class="banner-cta-primary-amber w-full py-3 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 transform hover:scale-[1.02] active:scale-[0.98]"
             >
-              <i class="fa-solid fa-crown text-sm"></i>
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M4 15l2-9 6 4 6-4 2 9z"/></svg>
               <span>VIEW LIVE SIGNALS FEED</span>
             </a>
 
@@ -243,23 +255,6 @@ const homeJsonLd = [
               class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center transition-all block font-bold"
             >
               Join Free Telegram Channel (@channelmcg) →
-            </a>
-          </div>
-        </div>
-
-        <!-- BANNER 3: PARTNER BROKER DESK -->
-        <div class="p-6 rounded-3xl bg-slate-900/70 border border-slate-800 space-y-3">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">TRANSPARENT INFRASTRUCTURE</span>
-          <h2 class="text-base font-extrabold text-white">Verified Broker &amp; Audit Links</h2>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Inspect independent third-party performance records or onboard via official institutional liquidity partners.
-          </p>
-          <div class="space-y-2 text-xs font-semibold">
-            <a href="https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041" target="_blank" rel="noopener noreferrer" class="block px-3.5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-amber-400 border border-slate-700 transition-colors">
-              📊 Myfxbook Real Account #12317041 →
-            </a>
-            <a href="https://puprime.org/forex-trading-account/?affid=27133479" target="_blank" rel="noopener noreferrer" class="block px-3.5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-emerald-400 border border-slate-700 transition-colors">
-              ⚡ Open PU Prime MT5 Gold Account →
             </a>
           </div>
         </div>

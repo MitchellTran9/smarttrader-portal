@@ -29,34 +29,62 @@ const pageJsonLd = [
   lang="vi"
   alternateUrl="/crypto-gold-analysis/"
   activeNav="Phân tích Crypto và Gold"
-  title="Phân Tích Crypto và Gold (XAUUSD) Chuẩn SMC | Smart Trader VIP"
+  title="Phân Tích Crypto & Gold (XAUUSD) SMC | Smart Trader VIP"
   description="Nghiên cứu kỹ thuật chuyên sâu Vàng (XAUUSD) và Bitcoin theo phương pháp Smart Money Concept (SMC), Order Block và quản trị rủi ro Drawdown."
   jsonLd={pageJsonLd}
 >
-  <Fragment slot="head">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  </Fragment>
-
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-400 mb-6">
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-400 mb-4">
       <a href="/vi/" class="hover:text-amber-400 transition-colors">Trang chủ</a>
       <span>/</span>
       <span class="text-amber-400 font-medium">Phân Tích Crypto và Gold</span>
     </nav>
 
-    <div class="mb-10 text-center max-w-3xl mx-auto">
+    <div class="mb-6 text-center max-w-3xl mx-auto">
       <span class="text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-950/60 border border-amber-800/60 px-3 py-1 rounded-full">
-        Phân Tích Kỹ Thuật Chuyên Sâu
+        Phân Tích Kỹ Thuật Chuyên Sâu • {articles.length} báo cáo
       </span>
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-white mt-4 mb-3">
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-white mt-3 mb-2">
         Phân Tích Crypto và Gold (XAUUSD)
       </h1>
       <p class="text-sm sm:text-base text-slate-400 leading-relaxed">
         Giải mã dấu chân dòng tiền tổ chức: xác định khối Order Block, nhận diện bẫy quét thanh khoản Inducement và quản trị Drawdown nghiêm ngặt.
       </p>
+      <div class="flex flex-wrap items-center justify-center gap-2 mt-3 text-xs">
+        <a href="/vi/trading-signal-vip/" class="px-3 py-1 rounded-full bg-amber-950/60 border border-amber-700/60 text-amber-300 hover:border-amber-500 font-semibold transition-colors">⚡ Tín Hiệu Live VIP</a>
+        <a href="/vi/bot-ea-trading/" class="px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-800/60 text-cyan-300 hover:border-cyan-500 font-semibold transition-colors">🤖 Bot EA MT5 (#12317041)</a>
+      </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-12">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {articles.map((art) => (
+        <article class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-amber-500/40 transition-all flex flex-col justify-between group">
+          <div>
+            <div class="overflow-hidden rounded-xl aspect-video bg-slate-950 mb-4 border border-slate-800">
+              <a href={`/vi/p/${art.slug}/`}>
+                <img src={art.featuredImage} alt={art.title} width="1200" height="675" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" />
+              </a>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+              <span class="font-bold text-amber-400">Crypto &amp; Gold SMC</span>
+              <span>{art.date}</span>
+            </div>
+            <h2 class="text-lg font-extrabold text-white group-hover:text-amber-400 transition-colors leading-snug mb-2 line-clamp-2">
+              <a href={`/vi/p/${art.slug}/`}>{art.title}</a>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 line-clamp-3 leading-relaxed mb-4">
+              {art.summary}
+            </p>
+          </div>
+          <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+            <a href={`/vi/p/${art.slug}/`} class="text-amber-400 font-bold hover:underline">Đọc báo cáo chi tiết →</a>
+            <span class="text-slate-500">Mitch Capital Global</span>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-12">
       <div class="banner-card-cyan p-6 sm:p-7 rounded-3xl flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-4">
@@ -98,34 +126,6 @@ const pageJsonLd = [
           </a>
         </div>
       </div>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {articles.map((art) => (
-        <article class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-amber-500/40 transition-all flex flex-col justify-between group">
-          <div>
-            <div class="overflow-hidden rounded-xl aspect-video bg-slate-950 mb-4 border border-slate-800">
-              <a href={`/vi/p/${art.slug}/`}>
-                <img src={art.featuredImage} alt={art.title} width="1200" height="675" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" />
-              </a>
-            </div>
-            <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
-              <span class="font-bold text-amber-400">Crypto &amp; Gold SMC</span>
-              <span>{art.date}</span>
-            </div>
-            <h2 class="text-lg font-extrabold text-white group-hover:text-amber-400 transition-colors leading-snug mb-2 line-clamp-2">
-              <a href={`/vi/p/${art.slug}/`}>{art.title}</a>
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-400 line-clamp-3 leading-relaxed mb-4">
-              {art.summary}
-            </p>
-          </div>
-          <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
-            <a href={`/vi/p/${art.slug}/`} class="text-amber-400 font-bold hover:underline">Đọc báo cáo chi tiết →</a>
-            <span class="text-slate-500">Mitch Capital Global</span>
-          </div>
-        </article>
-      ))}
     </div>
   </section>
 </Layout>

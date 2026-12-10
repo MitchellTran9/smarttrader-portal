@@ -12,21 +12,35 @@ import {
 export async function getStaticPaths() {
   const articles = await getPublishedArticles(null, 'EN');
   const seen = new Set();
-  return articles
-    .filter((art) => {
-      if (seen.has(art.slug)) return false;
-      seen.add(art.slug);
-      return true;
-    })
-    .map((art) => {
-      const sameCategory = articles.filter((a) => a.slug !== art.slug && a.category === art.category);
-      const others = articles.filter((a) => a.slug !== art.slug && a.category !== art.category);
-      const related = [...sameCategory, ...others].slice(0, 3);
-      return {
-        params: { slug: art.slug },
-        props: { articleSummary: art, relatedArticles: related }
-      };
-    });
+  const stopWords = new Set(['and', 'for', 'with', 'the', 'how', 'market', 'analysis', '2026', 'trading', 'gold', 'crypto']);
+  const tokensOf = (a) => {
+    const s = `${a.slug || ''} ${a.title || ''}`.toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+    return new Set(s.split(/\s+/).filter((w) => w.length > 2 && !stopWords.has(w)));
+  };
+  const unique = articles.filter((art) => {
+    if (seen.has(art.slug)) return false;
+    seen.add(art.slug);
+    return true;
+  });
+  return unique.map((art) => {
+    const artTokens = tokensOf(art);
+    const related = unique
+      .filter((a) => a.slug !== art.slug)
+      .map((a, idx) => {
+        const candTokens = tokensOf(a);
+        let shared = 0;
+        for (const t of artTokens) if (candTokens.has(t)) shared++;
+        const score = (a.category === art.category ? 10 : 0) + shared * 3;
+        return { a, score, idx };
+      })
+      .sort((x, y) => y.score - x.score || x.idx - y.idx)
+      .slice(0, 3)
+      .map((x) => x.a);
+    return {
+      params: { slug: art.slug },
+      props: { articleSummary: art, relatedArticles: related }
+    };
+  });
 }
 
 const { slug } = Astro.params;
@@ -125,7 +139,6 @@ const articleJsonLd = [
   jsonLd={articleJsonLd}
 >
   <Fragment slot="head">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <meta property="article:published_time" content={datePublishedIso} />
     <meta property="article:modified_time" content={dateModifiedIso} />
   </Fragment>
@@ -236,38 +249,6 @@ const articleJsonLd = [
           </div>
         </div>
 
-        <!-- Category CTA Box -->
-        <div class="mt-10 pt-8 border-t border-slate-800">
-          {article.category === 'Phân Tích Crypto và Gold' ? (
-            <div class="p-6 rounded-2xl bg-gradient-to-r from-amber-950/80 to-slate-900 border border-amber-800/80 flex flex-col sm:flex-row items-center justify-between gap-6">
-              <div>
-                <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">ALGORITHMIC EXECUTION</span>
-                <h2 class="text-lg font-bold text-white mt-1">📊 Live VIP Signal Feed &amp; Audited MT5 Gold Bot</h2>
-                <p class="text-xs text-slate-400 mt-1">No Pain No Gain EA audited on Myfxbook #12317041 with 1-week free trial.</p>
-              </div>
-              <div class="flex gap-2 shrink-0">
-                <a href="/vip-trading-signals/" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition-colors whitespace-nowrap">
-                  VIP Signals
-                </a>
-                <a href="/automated-bot-trading/" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition-colors whitespace-nowrap">
-                  View Bot EA
-                </a>
-              </div>
-            </div>
-          ) : (
-            <div class="p-6 rounded-2xl bg-gradient-to-r from-blue-950/80 to-slate-900 border border-blue-800/80 flex flex-col sm:flex-row items-center justify-between gap-6">
-              <div>
-                <span class="text-xs font-bold text-blue-400 uppercase tracking-wider">24/7 MACRO DESK</span>
-                <h2 class="text-lg font-bold text-white mt-1">✈️ Follow Macro Catalysts &amp; Live Setups on Telegram</h2>
-                <p class="text-xs text-slate-400 mt-1">Daily CPI, Fed policy, Gold XAUUSD &amp; Bitcoin liquidity alerts from @channelmcg.</p>
-              </div>
-              <a href="https://t.me/channelmcg" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-bold text-xs uppercase tracking-wider transition-colors whitespace-nowrap">
-                Join Telegram (@channelmcg) →
-              </a>
-            </div>
-          )}
-        </div>
-
         <!-- Related Articles -->
         {relatedArticles.length > 0 && (
           <section class="mt-12 pt-8 border-t border-slate-800">
@@ -325,7 +306,7 @@ const articleJsonLd = [
           </p>
           <div class="space-y-2.5">
             <a href="https://t.me/willrichus" target="_blank" rel="noopener noreferrer" class="banner-cta-primary-cyan w-full py-3 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2">
-              <i class="fa-solid fa-gift text-sm"></i>
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12m-9-7h18M12 8a2.5 2.5 0 1 1 2.5-2.5c0 1.4-2.5 2.5-2.5 2.5zm0 0a2.5 2.5 0 1 0-2.5-2.5C9.5 6.9 12 8 12 8z"/></svg>
               <span>CLAIM 1-WEEK FREE TRIAL (@willrichus)</span>
             </a>
             <a href="/automated-bot-trading/" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center transition-all block font-bold">
@@ -348,7 +329,7 @@ const articleJsonLd = [
           </p>
           <div class="space-y-2.5">
             <a href="/vip-trading-signals/" class="banner-cta-primary-amber w-full py-3 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2">
-              <i class="fa-solid fa-crown text-sm"></i>
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M4 15l2-9 6 4 6-4 2 9z"/></svg>
               <span>OPEN LIVE SIGNALS TERMINAL</span>
             </a>
             <a href="https://t.me/channelmcg" target="_blank" rel="noopener noreferrer" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center transition-all block font-bold">

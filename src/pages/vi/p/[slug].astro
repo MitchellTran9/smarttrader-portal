@@ -12,21 +12,35 @@ import {
 export async function getStaticPaths() {
   const articles = await getPublishedArticles(null, 'VI');
   const seen = new Set();
-  return articles
-    .filter((art) => {
-      if (seen.has(art.slug)) return false;
-      seen.add(art.slug);
-      return true;
-    })
-    .map((art) => {
-      const sameCategory = articles.filter((a) => a.slug !== art.slug && a.category === art.category);
-      const others = articles.filter((a) => a.slug !== art.slug && a.category !== art.category);
-      const related = [...sameCategory, ...others].slice(0, 3);
-      return {
-        params: { slug: art.slug },
-        props: { articleSummary: art, relatedArticles: related }
-      };
-    });
+  const stopWords = new Set(['va', 'cho', 'cua', 'voi', 'trong', 'la', 'khi', 'tu', 'huong', 'dan', 'bi', 'quyet', 'kip', 'toi', 'uu', 'chien', 'luoc', 'phan', 'tich', 'vang', 'gold', 'crypto', '2026']);
+  const tokensOf = (a) => {
+    const s = `${a.slug || ''} ${a.title || ''}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ');
+    return new Set(s.split(/\s+/).filter((w) => w.length > 2 && !stopWords.has(w)));
+  };
+  const unique = articles.filter((art) => {
+    if (seen.has(art.slug)) return false;
+    seen.add(art.slug);
+    return true;
+  });
+  return unique.map((art) => {
+    const artTokens = tokensOf(art);
+    const related = unique
+      .filter((a) => a.slug !== art.slug)
+      .map((a, idx) => {
+        const candTokens = tokensOf(a);
+        let shared = 0;
+        for (const t of artTokens) if (candTokens.has(t)) shared++;
+        const score = (a.category === art.category ? 10 : 0) + shared * 3;
+        return { a, score, idx };
+      })
+      .sort((x, y) => y.score - x.score || x.idx - y.idx)
+      .slice(0, 3)
+      .map((x) => x.a);
+    return {
+      params: { slug: art.slug },
+      props: { articleSummary: art, relatedArticles: related }
+    };
+  });
 }
 
 const { slug } = Astro.params;
@@ -123,7 +137,6 @@ const articleJsonLd = [
   jsonLd={articleJsonLd}
 >
   <Fragment slot="head">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <meta property="article:published_time" content={datePublishedIso} />
     <meta property="article:modified_time" content={dateModifiedIso} />
   </Fragment>

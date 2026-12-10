@@ -6,8 +6,13 @@ const allArticles = await getPublishedArticles(null, 'VI');
 const heroArticle = allArticles[0] || null;
 const subFeatures = allArticles.slice(1, 4);
 
-const financeNews = allArticles.filter((a) => a.category === 'Tin Tức Thị Trường Tài Chính').slice(0, 4);
-const analysisArticles = allArticles.filter((a) => a.category === 'Phân Tích Crypto và Gold').slice(0, 4);
+const featuredSlugs = new Set([heroArticle?.slug, ...subFeatures.map((a) => a.slug)].filter(Boolean));
+const rawFin = allArticles.filter((a) => a.category === 'Tin Tức Thị Trường Tài Chính');
+const rawAna = allArticles.filter((a) => a.category === 'Phân Tích Crypto và Gold');
+const freshFin = rawFin.filter((a) => !featuredSlugs.has(a.slug));
+const freshAna = rawAna.filter((a) => !featuredSlugs.has(a.slug));
+const financeNews = (freshFin.length >= 4 ? freshFin : [...freshFin, ...rawFin.filter((a) => featuredSlugs.has(a.slug))]).slice(0, 4);
+const analysisArticles = (freshAna.length >= 4 ? freshAna : [...freshAna, ...rawAna.filter((a) => featuredSlugs.has(a.slug))]).slice(0, 4);
 
 const homeJsonLd = [
   {
@@ -43,22 +48,24 @@ const homeJsonLd = [
   lang="vi"
   alternateUrl="/"
   activeNav="Home"
-  title="Tin Tài Chính, Phân Tích Crypto & Gold, Bot EA MT5 | Smart Trader VIP"
-  description="Hệ sinh thái giao dịch tài chính Smart Trader VIP do Mitch Capital Global vận hành: Tin tức thị trường tài chính 24/7, phân tích SMC Vàng & Crypto, Trading Signal VIP và Bot EA MT5."
+  title="Bot EA MT5, Tín Hiệu VIP & Tin Tài Chính | Smart Trader VIP"
+  description="Hệ sinh thái giao dịch Mitch Capital Global: Bot EA Vàng XAUUSD kiểm chứng Myfxbook #12317041 (DD 5.63%), Tín hiệu SMC VIP và Tin tài chính 24/7."
   jsonLd={homeJsonLd}
 >
-  <Fragment slot="head">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  </Fragment>
-
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-4">
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-3">
     <div class="text-center max-w-4xl mx-auto">
       <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight">
-        Tin Tài Chính Toàn Cầu, Phân Tích Vàng/Crypto &amp; Giải Pháp Bot EA MT5
+        Tin Tài Chính, Phân Tích Vàng/Crypto &amp; Giải Pháp Bot EA MT5
       </h1>
       <p class="text-xs sm:text-sm text-slate-400 mt-1.5">
-        Theo dõi tin vĩ mô 24/7, kịch bản Smart Money Vàng XAUUSD &amp; Bitcoin, Tín hiệu VIP realtime và Bot EA MT5 kiểm chứng Myfxbook ID 12317041.
+        Tin vĩ mô 24/7, kịch bản Smart Money Vàng XAUUSD &amp; Bitcoin, Tín hiệu VIP realtime và Bot EA MT5 kiểm chứng Myfxbook #12317041.
       </p>
+      <div class="flex flex-wrap items-center justify-center gap-2 mt-3 text-xs">
+        <a href="/vi/tin-tuc-thi-truong-tai-chinh/" class="px-3 py-1 rounded-full bg-blue-950/60 border border-blue-800/60 text-blue-300 hover:border-blue-500 font-semibold transition-colors">📰 Tin Tài Chính 24/7</a>
+        <a href="/vi/phan-tich-crypto-va-gold/" class="px-3 py-1 rounded-full bg-amber-950/60 border border-amber-700/60 text-amber-300 hover:border-amber-500 font-semibold transition-colors">📊 Crypto &amp; Gold SMC</a>
+        <a href="/vi/trading-signal-vip/" class="px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-800/60 text-emerald-300 hover:border-emerald-500 font-semibold transition-colors">⚡ Tín Hiệu VIP</a>
+        <a href="/vi/bot-ea-trading/" class="px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-800/60 text-cyan-300 hover:border-cyan-500 font-semibold transition-colors">🤖 Bot EA #12317041</a>
+      </div>
     </div>
   </section>
 
@@ -167,6 +174,10 @@ const homeJsonLd = [
             <a href="/vi/bot-ea-trading/" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center block font-bold">
               Xem Chi Tiết &amp; Lịch Sử Myfxbook 12317041 →
             </a>
+            <div class="pt-2.5 border-t border-slate-800/70 flex items-center justify-between gap-2 text-[11px] font-semibold">
+              <a href="https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:underline">📊 Myfxbook #12317041 ↗</a>
+              <a href="https://puprime.org/forex-trading-account/?affid=27133479" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">⚡ PU Prime MT5 ↗</a>
+            </div>
           </div>
         </div>
 
