@@ -339,10 +339,10 @@ async function fetchAllPublishedArticlesOnce() {
         category: mapped.category
       });
     } else {
-      // Index tintucnft.com canonical route for clean cross-domain links in Notion blocks
+      // Index aimarket.win canonical route for clean cross-domain links in Notion blocks
       const targetPath = mapped.language === 'EN'
-        ? `https://tintucnft.com/en/p/${mapped.slug}/`
-        : `https://tintucnft.com/p/${mapped.slug}/`;
+        ? `https://aimarket.win/en/p/${mapped.slug}/`
+        : `https://aimarket.win/p/${mapped.slug}/`;
       if (!crossPortalSlugMap.has(mapped.slug)) {
         crossPortalSlugMap.set(mapped.slug, targetPath);
       }
@@ -470,7 +470,7 @@ function normalizeHref(rawHref, lang = 'EN') {
 
   // Normalize internal/cross-domain portal URLs to path for uniform routing
   let pathOnly = null;
-  const domainMatch = href.match(/^https?:\/\/(?:www\.)?(smarttrader\.vip|tintucnft\.com)(\/[^?#]*)?([?#].*)?$/i);
+  const domainMatch = href.match(/^https?:\/\/(?:www\.)?(smarttrader\.vip|aimarket\.win|tintucnft\.com)(\/[^?#]*)?([?#].*)?$/i);
   if (domainMatch) {
     pathOnly = (domainMatch[2] || '/').replace(/\/+$/, '') || '/';
   } else if (href.startsWith('/')) {
@@ -480,13 +480,13 @@ function normalizeHref(rawHref, lang = 'EN') {
   if (pathOnly !== null) {
     const pLow = pathOnly.toLowerCase();
 
-    // Legacy AI/MMO routes -> canonical tintucnft.com destination
-    if (pLow === '/mmo-infrastructure') return 'https://tintucnft.com/en/mmo-infrastructure/';
-    if (pLow === '/kho-ai-ha-tang-mmo') return 'https://tintucnft.com/kho-ai-ha-tang-mmo/';
-    if (pLow === '/ai-guides') return 'https://tintucnft.com/en/ai-guides/';
-    if (pLow === '/huong-dan-ve-ai') return 'https://tintucnft.com/huong-dan-ve-ai/';
-    if (pLow === '/markets-ai-247') return 'https://tintucnft.com/en/ai-tech-news-247/';
-    if (pLow === '/thi-truong-va-ai-247') return 'https://tintucnft.com/thi-truong-va-ai-247/';
+    // Legacy AI/MMO routes -> canonical aimarket.win destination
+    if (pLow === '/mmo-infrastructure') return 'https://aimarket.win/en/mmo-infrastructure/';
+    if (pLow === '/kho-ai-ha-tang-mmo') return 'https://aimarket.win/kho-ai-ha-tang-mmo/';
+    if (pLow === '/ai-guides') return 'https://aimarket.win/en/ai-guides/';
+    if (pLow === '/huong-dan-ve-ai') return 'https://aimarket.win/huong-dan-ve-ai/';
+    if (pLow === '/markets-ai-247') return 'https://aimarket.win/en/ai-tech-news-247/';
+    if (pLow === '/thi-truong-va-ai-247') return 'https://aimarket.win/thi-truong-va-ai-247/';
 
     // Legacy / bilingual Trading routes on smarttrader.vip
     if (pLow === '/bot-ea-trading' || pLow === '/vi/bot-ea-trading') {
@@ -534,9 +534,9 @@ function normalizeHref(rawHref, lang = 'EN') {
       if (crossPortalSlugMap.has(slug)) {
         return crossPortalSlugMap.get(slug);
       }
-      // Fallback to tintucnft.com if domain was tintucnft.com
-      if (href.includes('tintucnft.com')) {
-        return `https://tintucnft.com/p/${slug}/`;
+      // Fallback to aimarket.win if domain was aimarket.win or legacy tintucnft.com
+      if (href.includes('aimarket.win') || href.includes('tintucnft.com')) {
+        return `https://aimarket.win/p/${slug}/`;
       }
     }
 
