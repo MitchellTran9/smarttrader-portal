@@ -1,12 +1,14 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import ArticleCroTrading from '../../../components/ArticleCroTrading.astro';
 import {
   getPublishedArticles,
   getArticleBySlug,
   getCategoryUrl,
   getCategoryLabel,
   renderBlockToHtml,
-  estimateReadingTimeMinutes
+  estimateReadingTimeMinutes,
+  splitBlocksForMidCta
 } from '../../../lib/notion.js';
 
 export async function getStaticPaths() {
@@ -54,6 +56,7 @@ if (!article) {
 const categoryUrl = getCategoryUrl(article.category, 'VI');
 const categoryLabel = getCategoryLabel(article.category, 'VI');
 const readingMinutes = estimateReadingTimeMinutes(article.blocks);
+const { beforeBlocks, afterBlocks } = splitBlocksForMidCta(article.blocks);
 const alternateUrl = article.alternateSlug
   ? `/p/${article.alternateSlug}/`
   : getCategoryUrl(article.category, 'EN');
@@ -194,10 +197,23 @@ const articleJsonLd = [
         </header>
 
         <div class="prose prose-invert max-w-none text-slate-300 text-base leading-relaxed">
-          {article.blocks.map((block) => (
+          {beforeBlocks.map((block) => (
             <Fragment set:html={renderBlockToHtml(block, { lang: 'VI' })} />
           ))}
         </div>
+
+        {afterBlocks.length > 0 && (
+          <>
+            <ArticleCroTrading lang="vi" position="mid" title={article.title} category={article.category} />
+            <div class="prose prose-invert max-w-none text-slate-300 text-base leading-relaxed">
+              {afterBlocks.map((block) => (
+                <Fragment set:html={renderBlockToHtml(block, { lang: 'VI' })} />
+              ))}
+            </div>
+          </>
+        )}
+
+        <ArticleCroTrading lang="vi" position="end" title={article.title} category={article.category} />
 
         <div class="mt-8 p-5 rounded-2xl bg-amber-950/20 border border-amber-500/30 text-xs text-slate-300 leading-relaxed">
           <p class="font-bold text-amber-300 mb-1">⚠️ Miễn Trừ Trách Nhiệm Tài Chính (YMYL Risk Warning):</p>
@@ -268,6 +284,9 @@ const articleJsonLd = [
             </a>
             <a href="/vi/bot-ea-trading/" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center block font-bold">
               Xem Lịch Sử Myfxbook 12317041 →
+            </a>
+            <a href="/vi/cong-cu-tinh-lot-quan-tri-rui-ro/" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center block font-bold">
+              🧮 Tính Lot &amp; Rủi Ro Miễn Phí →
             </a>
           </div>
         </div>

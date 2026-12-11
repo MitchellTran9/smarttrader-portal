@@ -1,0 +1,267 @@
+---
+interface Props {
+  lang?: 'vi' | 'en';
+  position: 'mid' | 'end';
+  title?: string;
+  category?: string;
+}
+
+const { lang = 'vi', position, title = '', category = '' } = Astro.props;
+const isEn = lang === 'en';
+
+const textPool = `${title} ${category}`;
+let topic: 'gold' | 'crypto' | 'macro' | 'quant' = 'quant';
+if (/xau|gold|vàng|smc|liquidity|thanh khoản|order block|fvg/i.test(textPool)) {
+  topic = 'gold';
+} else if (/btc|bitcoin|eth|crypto|altcoin|etf|solana/i.test(textPool)) {
+  topic = 'crypto';
+} else if (/fed|fomc|cpi|nfp|lãi suất|rate|treasury|dxy|warsh|bessent|macro|vĩ mô/i.test(textPool)) {
+  topic = 'macro';
+}
+
+const calcUrl = isEn ? '/position-size-drawdown-calculator/' : '/vi/cong-cu-tinh-lot-quan-tri-rui-ro/';
+const botUrl = isEn ? '/automated-bot-trading/' : '/vi/bot-ea-trading/';
+const signalUrl = isEn ? '/vip-trading-signals/' : '/vi/trading-signal-vip/';
+const myfxbookUrl = 'https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041';
+const supportUrl = 'https://t.me/willrichus';
+const channelUrl = 'https://t.me/channelmcg';
+
+const midCopyMap = {
+  gold: {
+    vi: {
+      eyebrow: 'THỰC THI KỶ LUẬT XAUUSD • SMC',
+      heading: 'Đừng Vào Lệnh Vàng Bằng Khối Lượng Cảm Tính',
+      desc: 'Quét thanh khoản Gold có thể đảo chiều 150–300 pips trong vài phút. Hãy tính đúng Lot theo % rủi ro cố định hoặc đối chiếu lịch sử giao dịch Hard Stop-Loss của Bot EA MT5.',
+    },
+    en: {
+      eyebrow: 'XAUUSD RISK DISCIPLINE • SMC',
+      heading: 'Never Size Gold Trades by Guesswork During Liquidity Sweeps',
+      desc: 'XAUUSD stop-hunts routinely swing 150–300 pips. Calculate exact position sizing first or inspect our Hard Stop-Loss MT5 execution record on Myfxbook.',
+    },
+  },
+  crypto: {
+    vi: {
+      eyebrow: 'QUẢN TRỊ BIẾN ĐỘNG CRYPTO',
+      heading: 'Biến Động Mạnh? Kiểm Tra Giới Hạn Drawdown Trước Khi Vào Vốn',
+      desc: 'Đo trước ngưỡng chịu đựng tài khoản và chuỗi thua liên tiếp bằng công cụ miễn phí, hoặc tham khảo kỷ luật khóa lỗ của hệ thống EA thực chiến.',
+    },
+    en: {
+      eyebrow: 'CRYPTO VOLATILITY & DRAWDOWN CONTROL',
+      heading: 'Check Your Drawdown Survival Buffer Before Entering High-Beta Swings',
+      desc: 'Simulate consecutive losing streaks and fixed risk per trade in seconds, or review real-account risk telemetry verified on Myfxbook #12317041.',
+    },
+  },
+  macro: {
+    vi: {
+      eyebrow: 'BẢO VỆ TÀI KHOẢN TIN VĨ MÔ',
+      heading: 'Tin CPI / FOMC Làm Giãn Spread — Tính Trước Lot An Toàn',
+      desc: 'Sử dụng máy tính Lot & Drawdown miễn phí để chuẩn hóa SL/TP khi thị trường giật 2 chiều, và xem cách Bot EA lọc nhiễu phiên Mỹ.',
+    },
+    en: {
+      eyebrow: 'MACRO EVENT RISK PROTECTION',
+      heading: 'CPI & FOMC Whipsaws Demand Exact Lot Sizing Before Execution',
+      desc: 'Calculate safe Lot size around widened stops using our free risk calculator, and see how our automated MT5 risk engine filters US-session spikes.',
+    },
+  },
+  quant: {
+    vi: {
+      eyebrow: 'QUẢN TRỊ RỦI RO & TỰ ĐỘNG HÓA MT5',
+      heading: 'Chuẩn Hóa Khối Lượng Lệnh & Đối Chiếu Dữ Liệu Thực Chiến',
+      desc: 'Tính nhanh số Lot tối ưu theo vốn ($200–$10,000+) và kiểm tra hồ sơ kiểm chứng Real MT5 công khai (Max DD 5.63%) trên Myfxbook.',
+    },
+    en: {
+      eyebrow: 'QUANTITATIVE RISK & MT5 AUTOMATION',
+      heading: 'Standardize Your Position Size & Audit Live Execution Telemetry',
+      desc: 'Compute exact Lot sizing for your balance ($200–$10,000+) in 10 seconds, or inspect our public Real MT5 track record (5.63% Max DD).',
+    },
+  },
+};
+
+const midCopy = midCopyMap[topic][isEn ? 'en' : 'vi'];
+---
+
+{position === 'mid' ? (
+  <aside
+    data-cro-portal="smarttrader"
+    data-cro-position="mid"
+    class="banner-card-cyan p-5 sm:p-6 rounded-2xl my-8"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <span class="banner-badge-cyan px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider">
+        🛡️ {midCopy.eyebrow}
+      </span>
+      <span class="text-xs font-extrabold text-cyan-600 dark:text-cyan-400">
+        Myfxbook #12317041 • Max DD 5.63%
+      </span>
+    </div>
+
+    <h3 class="banner-title text-lg sm:text-xl font-extrabold mb-2">
+      {midCopy.heading}
+    </h3>
+    <p class="banner-desc text-xs sm:text-sm leading-relaxed mb-4">
+      {midCopy.desc}
+    </p>
+
+    <div class="flex flex-col sm:flex-row gap-2.5">
+      <a
+        href={calcUrl}
+        class="banner-cta-primary-amber px-4 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-center transition-all flex-1"
+      >
+        {isEn ? '🧮 Calculate Lot Size & Drawdown Free' : '🧮 Tính Lot & Test Drawdown Miễn Phí'}
+      </a>
+      <a
+        href={botUrl}
+        class="banner-cta-secondary px-4 py-2.5 rounded-xl text-xs font-bold text-center transition-all flex-1"
+      >
+        {isEn ? '🤖 Inspect Bot & 1-Click Copytrade →' : '🤖 Xem Hồ Sơ Bot & Copytrade 1-Click →'}
+      </a>
+    </div>
+  </aside>
+) : (
+  <section
+    data-cro-portal="smarttrader"
+    data-cro-position="end"
+    aria-label={isEn ? 'Verified MT5 Execution & Risk Tools' : 'Kiểm chứng MT5 & Công cụ quản trị rủi ro'}
+    class="banner-card-amber p-6 sm:p-7 rounded-3xl mt-10"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <span class="banner-badge-amber px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider">
+        📊 {isEn ? 'VERIFIED REAL MT5 TELEMETRY' : 'HỒ SƠ KIỂM CHỨNG MT5 THỰC TẾ'}
+      </span>
+      <a
+        href={myfxbookUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="banner-badge-cyan px-3 py-1 rounded-full text-[11px] font-extrabold hover:opacity-90 transition-opacity"
+      >
+        {isEn ? 'Verify Myfxbook ID #12317041 ↗' : 'Đối chiếu Myfxbook ID #12317041 ↗'}
+      </a>
+    </div>
+
+    <h2 class="banner-title text-xl sm:text-2xl font-extrabold mb-2">
+      {isEn
+        ? 'Trade With Hard Stop-Loss Discipline Instead of Emotion'
+        : 'Triển Khai Kỷ Luật Hard Stop-Loss Thay Vì Giao Dịch Cảm Tính'}
+    </h2>
+    <p class="banner-desc text-xs sm:text-sm leading-relaxed mb-5">
+      {isEn
+        ? 'Audit real-account execution before connecting capital: strict stop-loss per order, zero martingale, zero toxic grid averaging.'
+        : 'Đối chiếu dữ liệu tài khoản thực trước khi kết nối vốn: cắt lỗ cứng từng lệnh, không gồng lỗ Martingale, không nhồi lưới vô hạn.'}
+    </p>
+
+    <!-- 4-Metric Verification Strip -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5">
+      <div class="banner-meta-box p-3 rounded-xl">
+        <div class="banner-meta-box-label text-[10px] font-bold uppercase tracking-wider">
+          {isEn ? 'Historical Gain*' : 'Tăng trưởng lịch sử*'}
+        </div>
+        <div class="banner-meta-box-val text-base sm:text-lg font-extrabold mt-0.5 text-emerald-500 dark:text-emerald-400">
+          ~+24.5%
+        </div>
+      </div>
+      <div class="banner-meta-box p-3 rounded-xl">
+        <div class="banner-meta-box-label text-[10px] font-bold uppercase tracking-wider">
+          {isEn ? 'Max Drawdown' : 'Sụt giảm tối đa'}
+        </div>
+        <div class="banner-meta-box-val text-base sm:text-lg font-extrabold mt-0.5">
+          5.63%
+        </div>
+      </div>
+      <div class="banner-meta-box p-3 rounded-xl">
+        <div class="banner-meta-box-label text-[10px] font-bold uppercase tracking-wider">
+          {isEn ? 'Account Type' : 'Loại tài khoản'}
+        </div>
+        <div class="banner-meta-box-val text-sm sm:text-base font-extrabold mt-1">
+          Real MT5 • 1:500
+        </div>
+      </div>
+      <div class="banner-meta-box p-3 rounded-xl">
+        <div class="banner-meta-box-label text-[10px] font-bold uppercase tracking-wider">
+          {isEn ? 'Risk Architecture' : 'Cơ chế bảo vệ'}
+        </div>
+        <div class="banner-meta-box-val text-sm sm:text-base font-extrabold mt-1">
+          Hard SL • No Grid
+        </div>
+      </div>
+    </div>
+
+    <!-- 2-Tier Capital Path -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+      <div class="banner-meta-box p-4 rounded-2xl">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-1">
+          {isEn ? 'Tier 1 • $200 – $500 Capital' : 'Nhánh 1 • Vốn $200 – $500'}
+        </div>
+        <div class="banner-meta-box-val text-sm font-extrabold mb-1">
+          {isEn ? '1-Click Copytrade: No Pain No Gain 1' : 'Copytrade 1-Click: No Pain No Gain 1'}
+        </div>
+        <p class="banner-desc text-xs leading-relaxed">
+          {isEn
+            ? 'Direct execution on PU Prime without needing your own 24/7 Windows VPS.'
+            : 'Sao chép trực tiếp trên sàn đối tác PU Prime, không cần thuê VPS hay canh biểu đồ.'}
+        </p>
+      </div>
+      <div class="banner-meta-box p-4 rounded-2xl">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1">
+          {isEn ? 'Tier 2 • $500+ Capital' : 'Nhánh 2 • Vốn $500+'}
+        </div>
+        <div class="banner-meta-box-val text-sm font-extrabold mb-1">
+          {isEn ? 'MT5 Bot EA: No Pain No Gain 2' : 'Cài Bot EA MT5: No Pain No Gain 2'}
+        </div>
+        <p class="banner-desc text-xs leading-relaxed">
+          {isEn
+            ? 'Run directly on your personal MT5 ($0 license via partner IB + 1-week supervised trial).'
+            : 'Chạy trực tiếp trên MT5 cá nhân (0đ bản quyền qua đối tác + hỗ trợ cài thử 1 tuần).'}
+        </p>
+      </div>
+    </div>
+
+    <!-- Action Row -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+      <a
+        href={botUrl}
+        class="banner-cta-primary-amber py-3 px-4 rounded-xl text-xs font-extrabold uppercase tracking-wider text-center transition-all"
+      >
+        {isEn ? '🤖 Open Bot EA & Copytrade Hub' : '🤖 Xem Bot EA & Copytrade 1-Click'}
+      </a>
+      <a
+        href={supportUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="banner-cta-primary-cyan py-3 px-4 rounded-xl text-xs font-extrabold uppercase tracking-wider text-center transition-all"
+      >
+        {isEn ? '🎁 Request 1-Week Trial (@willrichus)' : '🎁 Nhận 1 Tuần Chạy Thử (@willrichus)'}
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+      <a
+        href={calcUrl}
+        class="banner-cta-secondary py-2.5 px-4 rounded-xl text-xs font-bold text-center transition-all"
+      >
+        {isEn ? '🧮 Free Position Size & Drawdown Calculator' : '🧮 Máy Tính Lot & Rủi Ro Drawdown'}
+      </a>
+      <div class="grid grid-cols-2 gap-2">
+        <a
+          href={signalUrl}
+          class="banner-cta-secondary py-2.5 px-3 rounded-xl text-xs font-bold text-center transition-all"
+        >
+          {isEn ? '👑 VIP Signals' : '👑 Tín Hiệu VIP'}
+        </a>
+        <a
+          href={channelUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="banner-cta-secondary py-2.5 px-3 rounded-xl text-xs font-bold text-center transition-all"
+        >
+          {isEn ? 'Telegram Free ↗' : 'Telegram Free ↗'}
+        </a>
+      </div>
+    </div>
+
+    <p class="banner-micro text-[11px] leading-relaxed">
+      {isEn
+        ? '*Historical telemetry from public Myfxbook portfolio #12317041 is provided for transparency only and does not guarantee future profit. Margin/CFD trading carries substantial risk of capital loss.'
+        : '*Số liệu quá khứ trích xuất từ tài khoản thực Myfxbook #12317041 chỉ mang tính minh bạch đối chiếu, không phải cam kết lợi nhuận tương lai. Giao dịch ký quỹ/CFD luôn tiềm ẩn rủi ro mất vốn.'}
+    </p>
+  </section>
+)}

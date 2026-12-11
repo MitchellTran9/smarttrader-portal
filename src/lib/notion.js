@@ -226,10 +226,26 @@ export function isMetadataBlock(block) {
   return false;
 }
 
+export function extractBlockTextAndHrefs(block) {
+  if (!block || !block.type) return '';
+  const rich = block?.[block.type]?.rich_text;
+  if (!Array.isArray(rich)) return '';
+  return rich.map((t) => `${t.plain_text || ''} ${t.href || ''}`).join(' ').trim();
+}
+
+export function isCrossEcosystemMmoBlock(block) {
+  if (!block || !['bulleted_list_item', 'numbered_list_item', 'paragraph', 'callout', 'quote'].includes(block.type)) {
+    return false;
+  }
+  const combined = extractBlockTextAndHrefs(block);
+  if (!combined) return false;
+  return /chatgpsplusbot|kho-ai-ha-tang-mmo|mmo-infrastructure|gpm-login|gpmlogin|84\+\s*(?:công cụ|công củ|tool|ai\s+tool)|bản quyền mmo|wholesale mmo/i.test(combined);
+}
+
 export function cleanArticleBlocks(blocks) {
   if (!Array.isArray(blocks)) return [];
 
-  let filtered = blocks.filter(b => !isMetadataBlock(b));
+  let filtered = blocks.filter((b) => !isMetadataBlock(b) && !isCrossEcosystemMmoBlock(b));
 
   while (filtered.length > 0) {
     const first = filtered[0];
@@ -245,6 +261,10 @@ export function cleanArticleBlocks(blocks) {
       }
     }
     break;
+  }
+
+  while (filtered.length > 0 && ['divider', 'heading_1', 'heading_2', 'heading_3'].includes(filtered[filtered.length - 1].type)) {
+    filtered.pop();
   }
 
   return filtered;
@@ -456,7 +476,13 @@ export function estimateReadingTimeMinutes(blocks) {
 
 function sanitizeText(rawText) {
   if (!rawText) return '';
-  return rawText.replace(/12317050/g, '12317041');
+  return rawText
+    .replace(/12317050/g, '12317041')
+    .replace(/https?:\/\/(?:www\.)?tintucnft\.com\/trading-signal-vip\/?/gi, 'https://smarttrader.vip/vi/trading-signal-vip/')
+    .replace(/https?:\/\/(?:www\.)?tintucnft\.com\/bot-ea-trading\/?/gi, 'https://smarttrader.vip/vi/bot-ea-trading/')
+    .replace(/\s*(?:và|&|and)\s*Tin Tức NFT\s*\((?:https?:\/\/)?tintucnft\.com\)/gi, '')
+    .replace(/\(https?:\/\/(?:www\.)?tintucnft\.com\/?\)/gi, '(https://smarttrader.vip)')
+    .replace(/\((?:www\.)?tintucnft\.com\)/gi, '(smarttrader.vip)');
 }
 
 function normalizeHref(rawHref, lang = 'EN') {
@@ -617,4 +643,49 @@ export function renderBlockToHtml(block, options = {}) {
     default:
       return '';
   }
+}
+
+export function splitBlocksForMidCta(blocks) {
+  if (!Array.isArray(blocks) || blocks.length < 7) {
+    return { beforeBlocks: blocks || [], afterBlocks: [] };
+  }
+  const plainTextOf = (b) => {
+    const rich = b?.[b?.type]?.rich_text;
+    return Array.isArray(rich) ? rich.map((t) => t.plain_text || '').join(' ').trim() : '';
+  };
+  const skipHeadingRe = /đọc tiếp chuyên sâu|related institutional|sẵn sàng tự động|ready to automate|nhận bộ công cụ|deploy automated|câu hỏi thường gặp|\bfaq\b/i;
+  const headingCandidates = [];
+  for (let i = 3; i <= blocks.length - 4; i++) {
+    const t = blocks[i]?.type;
+    if ((t === 'heading_2' || t === 'heading_1') && !skipHeadingRe.test(plainTextOf(blocks[i]))) {
+      headingCandidates.push(i);
+    }
+  }
+  const target = Math.floor(blocks.length * 0.45);
+  let splitIdx = -1;
+  if (headingCandidates.length > 0) {
+    headingCandidates.sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
+    splitIdx = headingCandidates[0];
+  } else {
+    const fallbackCandidates = [];
+    for (let i = 3; i <= blocks.length - 4; i++) {
+      if (
+        blocks[i - 1]?.type === 'paragraph' &&
+        !['bulleted_list_item', 'numbered_list_item'].includes(blocks[i]?.type)
+      ) {
+        fallbackCandidates.push(i);
+      }
+    }
+    if (fallbackCandidates.length > 0) {
+      fallbackCandidates.sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
+      splitIdx = fallbackCandidates[0];
+    }
+  }
+  if (splitIdx === -1) {
+    return { beforeBlocks: blocks, afterBlocks: [] };
+  }
+  return {
+    beforeBlocks: blocks.slice(0, splitIdx),
+    afterBlocks: blocks.slice(splitIdx),
+  };
 }

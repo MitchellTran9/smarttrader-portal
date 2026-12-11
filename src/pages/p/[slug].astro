@@ -1,12 +1,14 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import ArticleCroTrading from '../../components/ArticleCroTrading.astro';
 import {
   getPublishedArticles,
   getArticleBySlug,
   getCategoryUrl,
   getCategoryLabel,
   renderBlockToHtml,
-  estimateReadingTimeMinutes
+  estimateReadingTimeMinutes,
+  splitBlocksForMidCta
 } from '../../lib/notion.js';
 
 export async function getStaticPaths() {
@@ -54,6 +56,7 @@ if (!article) {
 const categoryUrl = getCategoryUrl(article.category, 'EN');
 const categoryLabel = getCategoryLabel(article.category, 'EN');
 const readingMinutes = estimateReadingTimeMinutes(article.blocks);
+const { beforeBlocks, afterBlocks } = splitBlocksForMidCta(article.blocks);
 const alternateUrl = article.alternateSlug
   ? `/vi/p/${article.alternateSlug}/`
   : getCategoryUrl(article.category, 'VI');
@@ -206,10 +209,23 @@ const articleJsonLd = [
         </header>
 
         <div class="prose prose-invert max-w-none text-slate-300 text-base leading-relaxed">
-          {article.blocks.map((block) => (
+          {beforeBlocks.map((block) => (
             <Fragment set:html={renderBlockToHtml(block, { lang: 'EN' })} />
           ))}
         </div>
+
+        {afterBlocks.length > 0 && (
+          <>
+            <ArticleCroTrading lang="en" position="mid" title={article.title} category={article.category} />
+            <div class="prose prose-invert max-w-none text-slate-300 text-base leading-relaxed">
+              {afterBlocks.map((block) => (
+                <Fragment set:html={renderBlockToHtml(block, { lang: 'EN' })} />
+              ))}
+            </div>
+          </>
+        )}
+
+        <ArticleCroTrading lang="en" position="end" title={article.title} category={article.category} />
 
         <!-- Comparison / YMYL Transparency Notices -->
         {isComparisonOrReview && (
@@ -311,6 +327,9 @@ const articleJsonLd = [
             </a>
             <a href="/automated-bot-trading/" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center transition-all block font-bold">
               View Myfxbook 12317041 Track Record →
+            </a>
+            <a href="/position-size-drawdown-calculator/" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center transition-all block font-bold">
+              🧮 Free Lot &amp; Drawdown Calculator →
             </a>
           </div>
         </div>
