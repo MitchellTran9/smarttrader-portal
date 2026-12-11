@@ -1,0 +1,167 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import TradingRiskCalculator from '../../components/TradingRiskCalculator.astro';
+
+const calcJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    '@id': 'https://smarttrader.vip/vi/cong-cu-tinh-lot-quan-tri-rui-ro/#app',
+    name: 'Máy Tính Lot Size XAUUSD, BTC & Mô Phỏng Sụt Giảm Drawdown MT5',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web Browser',
+    browserRequirements: 'Requires JavaScript',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD'
+    },
+    provider: { '@id': 'https://smarttrader.vip/#organization' },
+    url: 'https://smarttrader.vip/vi/cong-cu-tinh-lot-quan-tri-rui-ro/',
+    description: 'Công cụ tính chính xác khối lượng Lot cho Vàng XAUUSD, Bitcoin BTCUSD, Forex và mô phỏng mức sụt giảm tài khoản giữa gấp thếp Martingale với Hard Stop-Loss.'
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: '1 Standard Lot Vàng XAUUSD tính theo USD bước giá như thế nào?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Trên đa số sàn giao dịch MT5 tiêu chuẩn, 1.00 Standard Lot XAUUSD tương đương 100 ounce vàng. Khi giá vàng biến động $1.00 (tương đương 10 pips), tài khoản biến động $100; do đó 0.01 lot ứng với $1.00 cho mỗi $1 giá vàng di chuyển.'
+        }
+      },
+      {
+        '@type': 'Question',
+        name: 'Mỗi lệnh trade Vàng hay Crypto nên chịu rủi ro tối đa bao nhiêu % vốn?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Các quỹ định lượng và hệ thống kiểm soát rủi ro thường giới hạn từ 0.5% đến 1.5% vốn trên mỗi vị thế. Nếu chuỗi thua 5 lệnh liên tiếp ở mức 1%/lệnh, mức sụt giảm tài khoản chỉ vào khoảng 4.9%.'
+        }
+      },
+      {
+        '@type': 'Question',
+        name: 'Vì sao Bot gồng lệnh Martingale dễ cháy tài khoản khi Vàng giật 40-50 giá?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Do khối lượng tăng gấp đôi theo cấp số nhân (2^N), chỉ cần 6 đến 7 nhịp đi ngược liên tiếp với mức rủi ro khởi điểm 1% là tổng lỗ tích lũy đã vượt ngưỡng 63% đến 100% tài khoản.'
+        }
+      },
+      {
+        '@type': 'Question',
+        name: 'Làm sao đối chiếu Bot EA chạy Hard Stop-Loss thực tế trên Myfxbook?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Bạn có thể kiểm tra trực tiếp tài khoản thực Myfxbook ID 12317041 (No Pain No Gain 1) tại Smart Trader VIP để xem Max Drawdown 5.63%, đường cong vốn và lịch sử lệnh trước khi quyết định.'
+        }
+      }
+    ]
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://smarttrader.vip/vi/' },
+      { '@type': 'ListItem', position: 2, name: 'Công Cụ Tính Lot & Rủi Ro', item: 'https://smarttrader.vip/vi/cong-cu-tinh-lot-quan-tri-rui-ro/' }
+    ]
+  }
+];
+---
+
+<Layout
+  lang="vi"
+  alternateUrl="/position-size-drawdown-calculator/"
+  activeNav="Công Cụ Tính Lot"
+  title="Máy Tính Lot Size XAUUSD, BTC & Mô Phỏng Drawdown MT5 | Smart Trader VIP"
+  description="Tính chính xác số Lot Vàng XAUUSD, Bitcoin, Forex theo vốn và Stop Loss. Mô phỏng bẫy Martingale vs kỷ luật Hard Stop-Loss tham chiếu Myfxbook #12317041."
+  jsonLd={calcJsonLd}
+>
+  <section class="relative pt-10 pb-4 px-4 sm:px-6 lg:px-8 border-b border-slate-800/70 bg-gradient-to-b from-[#0f172a]/90 to-[#0b0f17]">
+    <div class="max-w-5xl mx-auto text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-4">
+        <span>CÔNG CỤ MIỄN PHÍ 100% • TÍNH TOÁN REALTIME TRÊN TRÌNH DUYỆT</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight mb-4">
+        Máy Tính <span class="text-amber-400">Lot Size XAUUSD / BTC</span> &amp; Mô Phỏng Drawdown
+      </h1>
+      <p class="text-slate-300 text-xs sm:text-base max-w-3xl mx-auto leading-relaxed">
+        Tính ngay khối lượng vào lệnh chuẩn xác trước khi bấm Buy/Sell trên MetaTrader 5, đồng thời kiểm thử sức chịu đựng của tài khoản trước chuỗi thua liên tiếp mà không phải đoán mò bằng cảm tính.
+      </p>
+    </div>
+  </section>
+
+  <TradingRiskCalculator lang="vi" />
+
+  <!-- Authoritative Static SEO Education & Recovery Math Table -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+      <div class="rounded-3xl bg-slate-900/60 border border-slate-800 p-6 sm:p-8 space-y-4">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+          Công Thức Tính Số Lot Vàng (XAUUSD) &amp; Bitcoin Chuẩn Quỹ
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Sai lầm phổ biến nhất của trader nhỏ lẻ là giữ nguyên một kích thước lot cố định (ví dụ lúc nào cũng đánh 0.10 lot) bất chấp khoảng dừng lỗ (Stop Loss) rộng 3 giá hay 12 giá. Khi tin tức mạnh làm SL giãn rộng, rủi ro thực tế có thể nhảy vọt lên gấp 4 lần dự kiến.
+        </p>
+        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 font-mono text-xs text-amber-300 leading-relaxed">
+          Số Lot Chuẩn = (Số Tiền Vốn × % Rủi Ro Cho Phép) ÷ (Khoảng SL Giá USD × 100 oz)
+        </div>
+        <ul class="space-y-2 text-xs sm:text-sm text-slate-300 list-disc pl-5">
+          <li><strong>XAUUSD:</strong> 1 Standard Lot = 100 oz. Vàng chạy 5 giá ($5.00) ở 0.02 lot tương đương rủi ro $10.00.</li>
+          <li><strong>BTCUSD:</strong> 1 Standard Lot = 1 BTC. Giá di chuyển $500 ở 0.02 lot tương đương rủi ro $10.00.</li>
+          <li><strong>Cặp Forex chính (EURUSD, GBPUSD):</strong> 1 Standard Lot = $10/pip (0.01 lot = $0.10/pip).</li>
+        </ul>
+      </div>
+
+      <div class="rounded-3xl bg-slate-900/60 border border-slate-800 p-6 sm:p-8 space-y-4">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+          Bảng Toán Học Bất Đối Xứng Giữa Sụt Giảm (DD) &amp; Mức Cần Gỡ Vốn
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Đây là lý do các chiến lược kiểm soát vốn chặt như <a href="/vi/bot-ea-trading/" class="text-amber-400 hover:underline font-semibold">Bot EA Hard Stop-Loss (Myfxbook #12317041, Max DD 5.63%)</a> luôn giữ sụt giảm tối đa ở mức một chữ số:
+        </p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase">
+                <th class="py-2.5 pr-4">Mức Lỗ Tài Khoản (DD)</th>
+                <th class="py-2.5 pr-4">Vốn Còn Lại</th>
+                <th class="py-2.5">Lãi Cần Thiết Để Hòa Vốn</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70 font-mono">
+              <tr><td class="py-2.5 text-emerald-400 font-bold">-5.63% (Myfxbook #12317041)</td><td class="py-2.5">94.37%</td><td class="py-2.5 text-emerald-300">+5.97%</td></tr>
+              <tr><td class="py-2.5 text-cyan-400 font-bold">-10.0%</td><td class="py-2.5">90.00%</td><td class="py-2.5 text-cyan-300">+11.1%</td></tr>
+              <tr><td class="py-2.5 text-amber-400 font-bold">-25.0%</td><td class="py-2.5">75.00%</td><td class="py-2.5 text-amber-300">+33.3%</td></tr>
+              <tr><td class="py-2.5 text-orange-400 font-bold">-50.0%</td><td class="py-2.5">50.00%</td><td class="py-2.5 text-orange-300">+100.0%</td></tr>
+              <tr><td class="py-2.5 text-rose-400 font-bold">-80.0%</td><td class="py-2.5">20.00%</td><td class="py-2.5 text-rose-300">+400.0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visible FAQ Block -->
+    <div class="rounded-3xl bg-slate-900/50 border border-slate-800 p-6 sm:p-8">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-white mb-6">Câu Hỏi Thường Gặp Về Tính Lot &amp; Quản Trị Vốn MT5</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs sm:text-sm">
+        <div class="space-y-1.5">
+          <h3 class="font-bold text-amber-300">1 Standard Lot Vàng XAUUSD tính theo USD bước giá như thế nào?</h3>
+          <p class="text-slate-300 leading-relaxed">1.00 Standard Lot XAUUSD bằng 100 oz vàng. Giá dịch chuyển $1.00 (10 pips) tạo lãi/lỗ $100; tương ứng 0.01 lot dịch chuyển $1.00 cho mỗi $1 giá vàng.</p>
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="font-bold text-amber-300">Mỗi lệnh trade Vàng hay Crypto nên chịu rủi ro tối đa bao nhiêu %?</h3>
+          <p class="text-slate-300 leading-relaxed">Nên giới hạn từ 0.5% đến 1.5% vốn cho mỗi lệnh. Kể cả gặp chuỗi 5 lệnh SL liên tiếp ở mức 1%, tài khoản vẫn giữ được trên 95% vốn.</p>
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="font-bold text-amber-300">Vì sao Bot gồng lệnh Martingale dễ cháy khi Vàng chạy 40–50 giá?</h3>
+          <p class="text-slate-300 leading-relaxed">Vì khối lượng nhồi lệnh tăng theo lũy thừa 2^N, chỉ cần thị trường chạy một chiều không hồi trong 6–7 nhịp là tổng sụt giảm đã chạm ngưỡng Margin Call.</p>
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="font-bold text-amber-300">Làm sao kiểm chứng hệ thống Bot chạy kỷ luật thay vì đánh tay cảm tính?</h3>
+          <p class="text-slate-300 leading-relaxed">Xem công khai lịch sử Real Account tại <a href="https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">Myfxbook #12317041</a> và đọc chi tiết <a href="/vi/phan-tich-crypto-va-gold/" class="text-emerald-400 hover:underline">kiến thức phân tích Crypto &amp; Gold</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

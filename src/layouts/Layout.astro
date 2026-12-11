@@ -66,6 +66,7 @@ const navItems = isVi
       { name: 'Phân tích Crypto và Gold', href: '/vi/phan-tich-crypto-va-gold/' },
       { name: 'Trading Signal VIP', href: '/vi/trading-signal-vip/', isProduct: true },
       { name: 'BOT EA Trading', href: '/vi/bot-ea-trading/', isProduct: true },
+      { name: 'Công Cụ Tính Lot', href: '/vi/cong-cu-tinh-lot-quan-tri-rui-ro/' },
       { name: 'About', href: '/vi/about/' }
     ]
   : [
@@ -74,6 +75,7 @@ const navItems = isVi
       { name: 'Crypto & Gold Analysis', href: '/crypto-gold-analysis/' },
       { name: 'Trading Signal VIP', href: '/vip-trading-signals/', isProduct: true },
       { name: 'BOT EA Trading', href: '/automated-bot-trading/', isProduct: true },
+      { name: 'Risk Calculator', href: '/position-size-drawdown-calculator/' },
       { name: 'About', href: '/about/' }
     ];
 ---
@@ -344,6 +346,11 @@ const navItems = isVi
               <li>
                 <a href={isVi ? '/vi/bot-ea-trading/' : '/automated-bot-trading/'} class="inline-block py-1 hover:text-cyan-400 transition-colors">
                   BOT EA Trading MT5
+                </a>
+              </li>
+              <li>
+                <a href={isVi ? '/vi/cong-cu-tinh-lot-quan-tri-rui-ro/' : '/position-size-drawdown-calculator/'} class="inline-block py-1 hover:text-emerald-400 transition-colors">
+                  {isVi ? 'Máy Tính Lot Size & Rủi Ro' : 'Position Size & Risk Calculator'}
                 </a>
               </li>
               <li>

@@ -1,0 +1,165 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TradingRiskCalculator from '../components/TradingRiskCalculator.astro';
+
+const calcJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    '@id': 'https://smarttrader.vip/position-size-drawdown-calculator/#app',
+    name: 'XAUUSD & Bitcoin Position Size Calculator and Drawdown Simulator',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web Browser',
+    browserRequirements: 'Requires JavaScript',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD'
+    },
+    provider: { '@id': 'https://smarttrader.vip/#organization' },
+    url: 'https://smarttrader.vip/position-size-drawdown-calculator/',
+    description: 'Free MT5 Position & Lot Size Calculator for Gold XAUUSD, BTCUSD, and major Forex pairs paired with a Martingale vs Hard Stop-Loss drawdown survival simulator.'
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'How is 1 Standard Lot calculated for Gold XAUUSD on MT5?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'On standard MetaTrader 5 brokers, 1.00 Standard Lot of XAUUSD equals 100 troy ounces. A $1.00 price movement equals $100 per 1.00 lot, or $1.00 per 0.01 micro lot.'
+        }
+      },
+      {
+        '@type': 'Question',
+        name: 'What is the recommended risk percentage per trade for Gold and Crypto?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Quantitative risk desks typically cap per-trade risk between 0.5% and 1.5% of account equity. At 1% risk per trade, five consecutive stop-outs produce only a 4.9% drawdown.'
+        }
+      },
+      {
+        '@type': 'Question',
+        name: 'Why do Martingale grid bots suffer catastrophic drawdowns during trending markets?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Doubling position size after each loss scales exposure exponentially (2^N). Six or seven adverse price legs starting at 1% base risk push cumulative equity drawdown toward 63%–100%.'
+        }
+      },
+      {
+        '@type': 'Question',
+        name: 'Where can I inspect an audited Hard Stop-Loss Gold EA track record?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'You can inspect the live public Myfxbook ID 12317041 portfolio (No Pain No Gain 1, historical Max DD 5.63%) on Smart Trader VIP.'
+        }
+      }
+    ]
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://smarttrader.vip/' },
+      { '@type': 'ListItem', position: 2, name: 'Position Size & Drawdown Calculator', item: 'https://smarttrader.vip/position-size-drawdown-calculator/' }
+    ]
+  }
+];
+---
+
+<Layout
+  lang="en"
+  alternateUrl="/vi/cong-cu-tinh-lot-quan-tri-rui-ro/"
+  activeNav="Risk Calculator"
+  title="Gold XAUUSD & Bitcoin Lot Size Calculator + Drawdown Simulator | Smart Trader VIP"
+  description="Calculate exact MT5 Lot Sizes for Gold (XAUUSD), BTCUSD, and Forex based on equity and stop-loss distance. Compare Martingale risk vs Hard Stop-Loss (Myfxbook #12317041)."
+  jsonLd={calcJsonLd}
+>
+  <section class="relative pt-10 pb-4 px-4 sm:px-6 lg:px-8 border-b border-slate-800/70 bg-gradient-to-b from-[#0f172a]/90 to-[#0b0f17]">
+    <div class="max-w-5xl mx-auto text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-4">
+        <span>100% FREE CLIENT-SIDE TOOL • INSTANT MT5 SIZING</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight mb-4">
+        <span class="text-amber-400">XAUUSD &amp; Bitcoin Lot Size</span> Calculator &amp; Drawdown Test
+      </h1>
+      <p class="text-slate-300 text-xs sm:text-base max-w-3xl mx-auto leading-relaxed">
+        Size every MetaTrader 5 position mathematically before entering the market, and stress-test your capital survival across consecutive losing streaks compared against disciplined Hard Stop-Loss benchmarks.
+      </p>
+    </div>
+  </section>
+
+  <TradingRiskCalculator lang="en" />
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+      <div class="rounded-3xl bg-slate-900/60 border border-slate-800 p-6 sm:p-8 space-y-4">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+          Institutional Formula for Gold (XAUUSD) &amp; BTC Position Sizing
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Fixed-lot manual trading fails because market volatility constantly expands and contracts. Risking 0.10 lots with a $12 Gold stop-loss exposes four times the capital of a $3 stop-loss. Dynamic sizing keeps dollar risk invariant on every setup.
+        </p>
+        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 font-mono text-xs text-amber-300 leading-relaxed">
+          Standard Lots = (Account Equity × Risk %) ÷ (USD Stop Loss × Contract Multiplier)
+        </div>
+        <ul class="space-y-2 text-xs sm:text-sm text-slate-300 list-disc pl-5">
+          <li><strong>XAUUSD:</strong> 1 Standard Lot = 100 oz ($100 per $1.00 move; $1.00 per 0.01 micro lot).</li>
+          <li><strong>BTCUSD:</strong> 1 Standard Lot = 1 BTC ($5.00 risk on 0.01 lot per $500 move).</li>
+          <li><strong>Major Forex (EURUSD, GBPUSD):</strong> 1 Standard Lot = $10 per pip.</li>
+        </ul>
+      </div>
+
+      <div class="rounded-3xl bg-slate-900/60 border border-slate-800 p-6 sm:p-8 space-y-4">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+          The Asymmetric Mathematics of Drawdown Recovery
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Keeping drawdowns capped in the single digits — as verified on our <a href="/automated-bot-trading/" class="text-amber-400 hover:underline font-semibold">Hard Stop-Loss MT5 EA (Myfxbook #12317041, Max DD 5.63%)</a> — prevents exponential recovery traps:
+        </p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase">
+                <th class="py-2.5 pr-4">Account Drawdown</th>
+                <th class="py-2.5 pr-4">Remaining Equity</th>
+                <th class="py-2.5">Gain Needed to Break Even</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70 font-mono">
+              <tr><td class="py-2.5 text-emerald-400 font-bold">-5.63% (Myfxbook #12317041)</td><td class="py-2.5">94.37%</td><td class="py-2.5 text-emerald-300">+5.97%</td></tr>
+              <tr><td class="py-2.5 text-cyan-400 font-bold">-10.0%</td><td class="py-2.5">90.00%</td><td class="py-2.5 text-cyan-300">+11.1%</td></tr>
+              <tr><td class="py-2.5 text-amber-400 font-bold">-25.0%</td><td class="py-2.5">75.00%</td><td class="py-2.5 text-amber-300">+33.3%</td></tr>
+              <tr><td class="py-2.5 text-orange-400 font-bold">-50.0%</td><td class="py-2.5">50.00%</td><td class="py-2.5 text-orange-300">+100.0%</td></tr>
+              <tr><td class="py-2.5 text-rose-400 font-bold">-80.0%</td><td class="py-2.5">20.00%</td><td class="py-2.5 text-rose-300">+400.0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-3xl bg-slate-900/50 border border-slate-800 p-6 sm:p-8">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-white mb-6">Frequently Asked Questions</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs sm:text-sm">
+        <div class="space-y-1.5">
+          <h3 class="font-bold text-amber-300">How is 1 Standard Lot calculated for Gold XAUUSD on MT5?</h3>
+          <p class="text-slate-300 leading-relaxed">1.00 Standard Lot equals 100 oz of Gold. Each $1.00 move equals $100 per 1.00 lot, meaning 0.01 lot risks $1.00 per $1 move.</p>
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="font-bold text-amber-300">What is the optimal risk % per trade?</h3>
+          <p class="text-slate-300 leading-relaxed">Most professional risk desks cap exposure at 0.5% to 1.5% per position so even a 5-trade losing streak preserves over 95% of equity.</p>
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="font-bold text-amber-300">Why do Martingale grid bots blow up during Gold trends?</h3>
+          <p class="text-slate-300 leading-relaxed">Doubling down exponentially pushes cumulative exposure to Margin Call within 6–7 adverse price legs without retracement.</p>
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="font-bold text-amber-300">How can I audit an automated Hard Stop-Loss MT5 system?</h3>
+          <p class="text-slate-300 leading-relaxed">Inspect our public real account track record on <a href="https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">Myfxbook #12317041</a> or read our <a href="/crypto-gold-analysis/" class="text-emerald-400 hover:underline">Crypto &amp; Gold research library</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

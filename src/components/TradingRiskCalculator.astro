@@ -1,0 +1,642 @@
+---
+interface Props {
+  lang?: 'vi' | 'en';
+}
+
+const { lang = 'vi' } = Astro.props;
+const isVi = lang === 'vi';
+const botPageUrl = isVi ? '/vi/bot-ea-trading/' : '/automated-bot-trading/';
+const signalPageUrl = isVi ? '/vi/trading-signal-vip/' : '/vip-trading-signals/';
+---
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8" id="risk-calculator-app">
+  <!-- Module 1 & 2 Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- MODULE 1: POSITION & LOT SIZE CALCULATOR -->
+    <div class="lg:col-span-7 rounded-3xl bg-slate-900/80 border border-slate-800 p-5 sm:p-8 shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-800/80">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            {isVi ? 'MÔ-ĐUN 01 • TÍNH KHỐI LƯỢNG CHUẨN' : 'MODULE 01 • PRECISION SIZING'}
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">
+            {isVi ? 'Máy Tính Lot Size & Rủi Ro MT5' : 'MT5 Position & Lot Size Calculator'}
+          </h2>
+        </div>
+        <span id="calcRiskBadge" class="px-3 py-1.5 rounded-full text-xs font-extrabold border bg-emerald-500/15 text-emerald-400 border-emerald-500/35">
+          {isVi ? 'Kỷ Luật Tốt (<= 1.5%)' : 'Disciplined Risk (<= 1.5%)'}
+        </span>
+      </div>
+
+      <!-- Instrument Selector -->
+      <div class="mb-5">
+        <label for="calcInstrument" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+          {isVi ? '1. Chọn Cặp Tài Sản Giao Dịch' : '1. Select Trading Instrument'}
+        </label>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="instButtons">
+          <button type="button" data-inst="XAUUSD" class="inst-btn px-3 py-2.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer bg-amber-500/20 border-amber-400 text-amber-300">
+            XAUUSD (Gold)
+          </button>
+          <button type="button" data-inst="BTCUSD" class="inst-btn px-3 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500">
+            BTCUSD (Bitcoin)
+          </button>
+          <button type="button" data-inst="EURUSD" class="inst-btn px-3 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500">
+            EURUSD
+          </button>
+          <button type="button" data-inst="GBPUSD" class="inst-btn px-3 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500">
+            GBPUSD
+          </button>
+          <button type="button" data-inst="AUDUSD" class="inst-btn px-3 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500">
+            AUDUSD
+          </button>
+          <button type="button" data-inst="USDJPY" class="inst-btn px-3 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500">
+            USDJPY
+          </button>
+        </div>
+        <select id="calcInstrument" class="sr-only" aria-hidden="true">
+          <option value="XAUUSD" selected>XAUUSD</option>
+          <option value="BTCUSD">BTCUSD</option>
+          <option value="EURUSD">EURUSD</option>
+          <option value="GBPUSD">GBPUSD</option>
+          <option value="AUDUSD">AUDUSD</option>
+          <option value="USDJPY">USDJPY</option>
+        </select>
+      </div>
+
+      <!-- Account Balance -->
+      <div class="mb-5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <label for="calcBalance" class="text-xs font-bold uppercase tracking-wider text-slate-400">
+            {isVi ? '2. Vốn Tài Khoản (USD)' : '2. Account Equity / Balance (USD)'}
+          </label>
+          <div class="flex flex-wrap gap-1.5">
+            {[200, 500, 1000, 5000, 10000].map((val) => (
+              <button type="button" data-bal={val} class="bal-preset px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-mono font-bold text-slate-300 cursor-pointer transition-colors">
+                ${val.toLocaleString('en-US')}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="relative">
+          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-amber-400 font-mono font-bold">$</span>
+          <input
+            id="calcBalance"
+            type="number"
+            min="100"
+            max="200000"
+            step="50"
+            value="1000"
+            class="w-full pl-9 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-white font-mono font-bold text-base"
+          />
+        </div>
+      </div>
+
+      <!-- Risk % & Stop Loss & R:R -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="calcRiskPct" class="text-xs font-bold uppercase tracking-wider text-slate-400">
+              {isVi ? '3. Rủi Ro / Lệnh (%)' : '3. Risk per Trade (%)'}
+            </label>
+            <div class="flex gap-1">
+              {[0.5, 1, 2].map((rp) => (
+                <button type="button" data-risk={rp} class="risk-preset px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-mono font-bold text-slate-300 cursor-pointer">
+                  {rp}%
+                </button>
+              ))}
+            </div>
+          </div>
+          <input
+            id="calcRiskPct"
+            type="number"
+            min="0.25"
+            max="10"
+            step="0.25"
+            value="1"
+            class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-white font-mono font-bold text-base"
+          />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="calcSl" class="text-xs font-bold uppercase tracking-wider text-slate-400" id="slLabel">
+              {isVi ? '4. Khoảng Dừng Lỗ (SL)' : '4. Stop Loss Distance'}
+            </label>
+            <div id="xauUnitToggle" class="inline-flex rounded-lg bg-slate-950 border border-slate-700 p-0.5 text-[10px] font-bold">
+              <button type="button" data-slunit="usd" class="sl-unit-btn px-2 py-0.5 rounded bg-amber-500 text-slate-950 cursor-pointer">
+                {isVi ? 'Giá ($)' : 'USD ($)'}
+              </button>
+              <button type="button" data-slunit="pips" class="sl-unit-btn px-2 py-0.5 rounded text-slate-400 hover:text-white cursor-pointer">
+                Pips
+              </button>
+            </div>
+          </div>
+          <input
+            id="calcSl"
+            type="number"
+            min="0.5"
+            max="50000"
+            step="0.5"
+            value="5"
+            class="w-full px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-white font-mono font-bold text-base"
+          />
+          <p id="slHelperText" class="text-[11px] text-slate-400 mt-1.5">
+            {isVi ? 'Ví dụ: Vàng $2,650 -> $2,645 là SL = 5 giá ($5.00 = 50 pips).' : 'Example: Gold $2,650 -> $2,645 equals a $5.00 distance (50 pips).'}
+          </p>
+        </div>
+      </div>
+
+      <!-- Target R:R Selector -->
+      <div class="mb-6">
+        <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+          {isVi ? '5. Tỷ Lệ Chốt Lời Kỳ Vọng (Risk : Reward)' : '5. Target Risk : Reward Ratio'}
+        </span>
+        <div class="grid grid-cols-4 gap-2" id="rrButtons">
+          {[1.5, 2, 2.5, 3].map((rr, idx) => (
+            <button
+              type="button"
+              data-rr={rr}
+              class={`rr-btn py-2.5 rounded-xl text-xs font-mono font-extrabold border transition-all cursor-pointer ${
+                idx === 1
+                  ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300'
+                  : 'bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500'
+              }`}
+            >
+              1 : {rr}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Live Calculation Output -->
+      <div class="rounded-2xl bg-slate-950/90 border border-amber-500/35 p-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+          <div class="sm:border-r sm:border-slate-800 sm:pr-4">
+            <div class="text-[11px] uppercase tracking-wider font-bold text-slate-400">
+              {isVi ? 'Khối Lượng Đề Xuất' : 'Recommended Size'}
+            </div>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="outLots" class="text-4xl sm:text-5xl font-black text-amber-400 font-mono">0.02</span>
+              <span class="text-xs font-bold text-slate-400 uppercase">Lots</span>
+            </div>
+            <div id="outUnits" class="text-[11px] text-slate-400 font-mono mt-1">2 oz Gold (2,000 units)</div>
+          </div>
+
+          <div class="sm:border-r sm:border-slate-800 sm:px-3">
+            <div class="text-[11px] uppercase tracking-wider font-bold text-slate-400">
+              {isVi ? 'Số Tiền Rủi Ro Tối Đa' : 'Max Capital at Risk'}
+            </div>
+            <div id="outRiskUsd" class="text-2xl sm:text-3xl font-extrabold text-rose-400 font-mono mt-1">-$10.00</div>
+            <div id="outActualRiskPct" class="text-[11px] text-slate-400 mt-1">
+              {isVi ? 'Thực tế: 1.00% vốn' : 'Actual: 1.00% equity'}
+            </div>
+          </div>
+
+          <div class="sm:pl-3">
+            <div class="text-[11px] uppercase tracking-wider font-bold text-slate-400">
+              {isVi ? 'Mục Tiêu TP Kỳ Vọng' : 'Target Profit'}
+            </div>
+            <div id="outProfitUsd" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono mt-1">+$20.00</div>
+            <div id="outRrLabel" class="text-[11px] text-slate-400 mt-1">R:R 1 : 2</div>
+          </div>
+        </div>
+
+        <div id="minLotWarning" class="hidden mt-4 p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-200 leading-relaxed"></div>
+      </div>
+    </div>
+
+    <!-- MODULE 2: DRAWDOWN & MARTINGALE SIMULATOR -->
+    <div class="lg:col-span-5 rounded-3xl bg-slate-900/80 border border-slate-800 p-5 sm:p-7 shadow-2xl">
+      <div class="pb-4 mb-5 border-b border-slate-800/80">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          {isVi ? 'MÔ-ĐUN 02 • BÀI TEST SINH TỒN' : 'MODULE 02 • SURVIVAL TEST'}
+        </span>
+        <h2 class="text-xl font-extrabold text-white mt-1">
+          {isVi ? 'Mô Phỏng Sụt Giảm & Bẫy Gấp Thếp' : 'Drawdown & Martingale Trap Simulator'}
+        </h2>
+      </div>
+
+      <div class="space-y-4 mb-6">
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1.5">
+            <span class="text-slate-400">{isVi ? 'Chuỗi Lệnh Đi Ngược Liên Tiếp' : 'Consecutive Losing Trades'}</span>
+            <span id="simStreakVal" class="text-amber-400 font-mono">5 {isVi ? 'lệnh' : 'trades'}</span>
+          </div>
+          <input id="simStreak" type="range" min="3" max="10" step="1" value="5" class="w-full accent-amber-400 cursor-pointer" />
+          <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-0.5">
+            <span>3</span><span>5</span><span>7</span><span>10</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1.5">
+            <span class="text-slate-400">{isVi ? 'Rủi Ro Cơ Bản Ban Đầu' : 'Initial Base Risk / Trade'}</span>
+            <span id="simBaseRiskVal" class="text-cyan-400 font-mono">1.0%</span>
+          </div>
+          <input id="simBaseRisk" type="range" min="0.5" max="3" step="0.5" value="1" class="w-full accent-cyan-400 cursor-pointer" />
+          <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-0.5">
+            <span>0.5%</span><span>1.0%</span><span>2.0%</span><span>3.0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Cards -->
+      <div class="space-y-3.5">
+        <!-- Martingale Card -->
+        <div class="p-4 rounded-2xl bg-rose-950/35 border border-rose-500/35">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold text-rose-300 uppercase tracking-wide">
+              {isVi ? 'Gấp Thếp Martingale (x2 mỗi lệnh)' : 'Martingale Grid (x2 per loss)'}
+            </span>
+            <span id="simMartBadge" class="px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 text-[10px] font-bold">
+              {isVi ? 'RỦI RO CHÁY' : 'BLOW-UP RISK'}
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <span class="text-slate-400 block text-[11px]">{isVi ? 'Tổng Sụt Giảm (DD)' : 'Cumulative Loss'}</span>
+              <strong id="simMartLoss" class="text-xl font-black text-rose-400 font-mono">-31.0%</strong>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[11px]">{isVi ? 'Vốn Còn Lại' : 'Remaining Equity'}</span>
+              <strong id="simMartEq" class="text-xl font-black text-white font-mono">$690</strong>
+            </div>
+          </div>
+          <div id="simMartRecover" class="text-[11px] text-rose-200/90 mt-2 pt-2 border-t border-rose-500/20">
+            {isVi ? 'Cần lãi +44.9% chỉ để hòa vốn ban đầu.' : 'Requires +44.9% gain just to break even.'}
+          </div>
+        </div>
+
+        <!-- Hard Stop Loss Card -->
+        <div class="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/35">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold text-emerald-300 uppercase tracking-wide">
+              {isVi ? 'Hard Stop-Loss Cố Định (Kỷ Luật)' : 'Fixed Hard Stop-Loss (Disciplined)'}
+            </span>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
+              Myfxbook #12317041
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <span class="text-slate-400 block text-[11px]">{isVi ? 'Tổng Sụt Giảm (DD)' : 'Cumulative Loss'}</span>
+              <strong id="simFixedLoss" class="text-xl font-black text-emerald-400 font-mono">-4.9%</strong>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[11px]">{isVi ? 'Vốn Còn Lại' : 'Remaining Equity'}</span>
+              <strong id="simFixedEq" class="text-xl font-black text-white font-mono">$951</strong>
+            </div>
+          </div>
+          <div id="simFixedRecover" class="text-[11px] text-emerald-200/90 mt-2 pt-2 border-t border-emerald-500/20">
+            {isVi ? 'Chỉ cần +5.2% để quay lại đỉnh vốn. Max DD lịch sử Bot No Pain No Gain 1: 5.63%.' : 'Only +5.2% needed to recover. No Pain No Gain 1 historical Max DD: 5.63%.'}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 3: DYNAMIC CONVERSION CTA + 4-POINT AUDIT CHECKLIST -->
+  <div class="mt-8 rounded-3xl bg-gradient-to-br from-slate-900 via-[#0f172a] to-slate-900 border border-amber-500/35 p-6 sm:p-8 shadow-2xl">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div class="lg:col-span-7 space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider">
+          <span>MYFXBOOK #12317041 • MAX DD 5.63% • GAIN ~+24.5%</span>
+        </div>
+        <h3 id="ctaDynamicTitle" class="text-xl sm:text-2xl font-extrabold text-white">
+          {isVi
+            ? 'Gợi Ý Theo Vốn $1,000: Setup Bot EA MT5 No Pain No Gain 2 (Phí 0đ)'
+            : 'Recommendation for $1,000 Equity: Setup No Pain No Gain 2 Directly on MT5'}
+        </h3>
+        <p id="ctaDynamicDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          {isVi
+            ? 'Với vốn từ $500 trở lên, bạn có thể chạy trực tiếp EA trên tài khoản MT5 cá nhân (bảo mật Investor Password, tặng 1 tuần chạy thử) hoặc theo dõi minh bạch hiệu suất thực trên Myfxbook ID 12317041 trước khi kết nối.'
+            : 'With $500+ capital, you can run our Hard Stop-Loss EA directly on your personal MT5 account (0 upfront fee via PU Prime partner, 7-day trial) or verify live metrics on Myfxbook #12317041.'}
+        </p>
+
+        <!-- 4-Point Due Diligence Checklist -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs">
+          <div class="flex items-center gap-2 text-slate-200">
+            <span class="text-emerald-400 font-bold">✓</span>
+            <span>{isVi ? 'Xác thực Real Account trên Myfxbook' : 'Myfxbook Real Account Verified'}</span>
+          </div>
+          <div class="flex items-center gap-2 text-slate-200">
+            <span class="text-emerald-400 font-bold">✓</span>
+            <span>{isVi ? 'Max Drawdown lịch sử < 10% (5.63%)' : 'Historical Max DD < 10% (5.63%)'}</span>
+          </div>
+          <div class="flex items-center gap-2 text-slate-200">
+            <span class="text-emerald-400 font-bold">✓</span>
+            <span>{isVi ? 'Hard Stop-Loss cố định, không gồng lỗ' : 'Strict Hard Stop-Loss, Zero Grid'}</span>
+          </div>
+          <div class="flex items-center gap-2 text-slate-200">
+            <span class="text-emerald-400 font-bold">✓</span>
+            <span>{isVi ? 'Vốn nằm tại broker PU Prime chính chủ' : 'Capital remains in your own broker'}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 flex flex-col gap-3">
+        <a
+          href={botPageUrl}
+          class="w-full py-3.5 px-5 rounded-xl font-extrabold text-sm bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 text-center shadow-lg shadow-amber-500/20 transition-all"
+        >
+          {isVi ? 'Xem Bot EA & Copytrade 1-Click →' : 'View MT5 Bot EA & Copytrading →'}
+        </a>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <a
+            href="https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-center transition-colors"
+          >
+            Myfxbook #12317041 ↗
+          </a>
+          <a
+            href="https://t.me/channelmcg"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-center transition-colors"
+          >
+            {isVi ? 'Nhận Cập Nhật @channelmcg ↗' : 'Join @channelmcg ↗'}
+          </a>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+          <a href={signalPageUrl} class="hover:text-amber-300 underline">
+            {isVi ? 'Hoặc xem Trading Signal VIP' : 'Or explore VIP Signals'}
+          </a>
+          <a href="https://t.me/willrichus" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-300 underline">
+            {isVi ? 'Hỗ trợ kỹ thuật (@willrichus)' : 'Tech Desk (@willrichus)'}
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <p class="mt-5 pt-4 border-t border-slate-800/80 text-[11px] text-slate-400 leading-relaxed">
+      {isVi
+        ? 'Lưu ý minh bạch (YMYL): Công cụ tính Lot và mô phỏng Drawdown nhằm mục đích giáo dục quản trị vốn. Kết quả quá khứ trên Myfxbook #12317041 (Max DD 5.63%) không cam kết hay đảm bảo lợi nhuận tương lai; giao dịch CFD Vàng/Crypto luôn tiềm ẩn rủi ro thua lỗ.'
+        : 'Transparency & Risk Disclosure (YMYL): This position size calculator and drawdown simulator are provided strictly for risk-management education. Past verified performance on Myfxbook #12317041 (Max DD 5.63%) does not guarantee future returns. Leveraged Gold & Crypto trading involves substantial risk of loss.'}
+    </p>
+  </div>
+</section>
+
+<script is:inline data-is-vi={isVi ? '1' : '0'}>
+(function () {
+  const root = document.getElementById('risk-calculator-app');
+  if (!root) return;
+  const scriptEl = document.currentScript;
+  const isVi = (scriptEl && scriptEl.getAttribute('data-is-vi') === '1');
+
+  const SPECS = {
+    XAUUSD: { unitUsdPerLotPerPoint: 100, pipMultiplier: 10, defaultSlUsd: 5, defaultSlPips: 50, unitLabel: 'oz Gold', unitsPerLot: 100 },
+    BTCUSD: { unitUsdPerLotPerPoint: 1, pipMultiplier: 1, defaultSlUsd: 500, defaultSlPips: 500, unitLabel: 'BTC', unitsPerLot: 1 },
+    EURUSD: { unitUsdPerLotPerPoint: 10, pipMultiplier: 1, defaultSlUsd: 20, defaultSlPips: 20, unitLabel: 'EUR/USD', unitsPerLot: 100000 },
+    GBPUSD: { unitUsdPerLotPerPoint: 10, pipMultiplier: 1, defaultSlUsd: 20, defaultSlPips: 20, unitLabel: 'GBP/USD', unitsPerLot: 100000 },
+    AUDUSD: { unitUsdPerLotPerPoint: 10, pipMultiplier: 1, defaultSlUsd: 20, defaultSlPips: 20, unitLabel: 'AUD/USD', unitsPerLot: 100000 },
+    USDJPY: { unitUsdPerLotPerPoint: 6.5, pipMultiplier: 1, defaultSlUsd: 25, defaultSlPips: 25, unitLabel: 'USD/JPY', unitsPerLot: 100000 },
+  };
+
+  let currentInst = 'XAUUSD';
+  let slUnit = 'usd'; // 'usd' or 'pips' (only relevant for XAUUSD; BTCUSD is always USD, FX is always Pips)
+  let currentRr = 2;
+
+  const instSel = document.getElementById('calcInstrument');
+  const balInp = document.getElementById('calcBalance');
+  const riskInp = document.getElementById('calcRiskPct');
+  const slInp = document.getElementById('calcSl');
+  const xauToggle = document.getElementById('xauUnitToggle');
+  const slHelper = document.getElementById('slHelperText');
+  const slLabel = document.getElementById('slLabel');
+
+  const outLots = document.getElementById('outLots');
+  const outUnits = document.getElementById('outUnits');
+  const outRiskUsd = document.getElementById('outRiskUsd');
+  const outActualRiskPct = document.getElementById('outActualRiskPct');
+  const outProfitUsd = document.getElementById('outProfitUsd');
+  const outRrLabel = document.getElementById('outRrLabel');
+  const riskBadge = document.getElementById('calcRiskBadge');
+  const minLotWarn = document.getElementById('minLotWarning');
+
+  const simStreak = document.getElementById('simStreak');
+  const simBaseRisk = document.getElementById('simBaseRisk');
+  const simStreakVal = document.getElementById('simStreakVal');
+  const simBaseRiskVal = document.getElementById('simBaseRiskVal');
+  const simMartLoss = document.getElementById('simMartLoss');
+  const simMartEq = document.getElementById('simMartEq');
+  const simMartRecover = document.getElementById('simMartRecover');
+  const simMartBadge = document.getElementById('simMartBadge');
+  const simFixedLoss = document.getElementById('simFixedLoss');
+  const simFixedEq = document.getElementById('simFixedEq');
+  const simFixedRecover = document.getElementById('simFixedRecover');
+
+  const ctaTitle = document.getElementById('ctaDynamicTitle');
+  const ctaDesc = document.getElementById('ctaDynamicDesc');
+
+  function fmtUsd(n) {
+    return '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function updateSlUiForInstrument() {
+    if (currentInst === 'XAUUSD') {
+      xauToggle.classList.remove('hidden');
+      slLabel.textContent = isVi ? '4. Khoảng Dừng Lỗ (SL)' : '4. Stop Loss Distance';
+      slHelper.textContent = slUnit === 'usd'
+        ? (isVi ? 'Ví dụ: Vàng $2,650 -> $2,645 là SL = 5 giá ($5.00 = 50 pips).' : 'Example: Gold $2,650 -> $2,645 equals $5.00 (50 pips).')
+        : (isVi ? 'Với XAUUSD: 10 pips = $1.00 bước giá (50 pips = $5.00).' : 'For XAUUSD: 10 pips = $1.00 move (50 pips = $5.00).');
+    } else if (currentInst === 'BTCUSD') {
+      xauToggle.classList.add('hidden');
+      slLabel.textContent = isVi ? '4. Khoảng Dừng Lỗ (USD giá BTC)' : '4. Stop Loss Distance (USD)';
+      slHelper.textContent = isVi ? 'Ví dụ: BTC $95,000 -> $94,500 là SL = $500.' : 'Example: BTC $95,000 -> $94,500 equals $500 distance.';
+    } else {
+      xauToggle.classList.add('hidden');
+      slLabel.textContent = isVi ? '4. Khoảng Dừng Lỗ (Pips)' : '4. Stop Loss Distance (Pips)';
+      slHelper.textContent = currentInst === 'USDJPY'
+        ? (isVi ? 'Ước tính ~$6.50 / pip cho 1 Standard Lot USDJPY.' : 'Estimated ~$6.50 / pip per 1 Standard Lot USDJPY.')
+        : (isVi ? 'Chuẩn 1 Standard Lot = $10 / pip.' : 'Standard 1 Lot = $10 / pip.');
+    }
+  }
+
+  function recalculate() {
+    const balance = Math.max(100, Math.min(2000000, parseFloat(balInp.value) || 1000));
+    const riskPct = Math.max(0.1, Math.min(25, parseFloat(riskInp.value) || 1));
+    let slDist = Math.max(0.1, parseFloat(slInp.value) || 5);
+
+    // Effective USD loss per 1.00 Standard Lot at given SL
+    let lossPerLotUsd = 500;
+    if (currentInst === 'XAUUSD') {
+      const priceMoveUsd = slUnit === 'usd' ? slDist : slDist / 10;
+      lossPerLotUsd = priceMoveUsd * 100; // 1 lot XAUUSD = 100 oz
+    } else if (currentInst === 'BTCUSD') {
+      lossPerLotUsd = slDist * 1; // 1 lot BTCUSD = 1 BTC
+    } else if (currentInst === 'USDJPY') {
+      lossPerLotUsd = slDist * 6.5;
+    } else {
+      lossPerLotUsd = slDist * 10;
+    }
+
+    const targetRiskUsd = balance * (riskPct / 100);
+    const rawLots = lossPerLotUsd > 0 ? targetRiskUsd / lossPerLotUsd : 0;
+    const roundedLots = Math.max(0.01, Math.floor(rawLots * 100) / 100);
+    const actualRiskUsd = roundedLots * lossPerLotUsd;
+    const actualRiskPct = (actualRiskUsd / balance) * 100;
+    const profitUsd = actualRiskUsd * currentRr;
+
+    outLots.textContent = roundedLots.toFixed(2);
+    if (currentInst === 'XAUUSD') {
+      outUnits.textContent = `${(roundedLots * 100).toFixed(1)} oz Gold`;
+    } else if (currentInst === 'BTCUSD') {
+      outUnits.textContent = `${roundedLots.toFixed(2)} BTC`;
+    } else {
+      outUnits.textContent = `${Math.round(roundedLots * 100000).toLocaleString('en-US')} units`;
+    }
+
+    outRiskUsd.textContent = '-' + fmtUsd(actualRiskUsd);
+    outActualRiskPct.textContent = isVi
+      ? `Thực tế: ${actualRiskPct.toFixed(2)}% vốn`
+      : `Actual: ${actualRiskPct.toFixed(2)}% equity`;
+    outProfitUsd.textContent = '+' + fmtUsd(profitUsd);
+    outRrLabel.textContent = `R:R 1 : ${currentRr}`;
+
+    // Risk grade badge
+    if (actualRiskPct <= 1.5) {
+      riskBadge.className = 'px-3 py-1.5 rounded-full text-xs font-extrabold border bg-emerald-500/15 text-emerald-400 border-emerald-500/35';
+      riskBadge.textContent = isVi ? 'Kỷ Luật Tốt (<= 1.5%)' : 'Disciplined Risk (<= 1.5%)';
+    } else if (actualRiskPct <= 3.0) {
+      riskBadge.className = 'px-3 py-1.5 rounded-full text-xs font-extrabold border bg-amber-500/15 text-amber-300 border-amber-500/35';
+      riskBadge.textContent = isVi ? 'Trung Bình (1.5% - 3%)' : 'Moderate Risk (1.5% - 3%)';
+    } else {
+      riskBadge.className = 'px-3 py-1.5 rounded-full text-xs font-extrabold border bg-rose-500/15 text-rose-300 border-rose-500/35';
+      riskBadge.textContent = isVi ? 'Rủi Ro Cao (> 3%)' : 'High Risk (> 3%)';
+    }
+
+    // Min 0.01 lot warning
+    if (rawLots < 0.01) {
+      minLotWarn.classList.remove('hidden');
+      minLotWarn.textContent = isVi
+        ? `Cảnh báo khối lượng tối thiểu MT5 (0.01 lot): Lệnh nhỏ nhất hiện có rủi ro ${fmtUsd(actualRiskUsd)} (${actualRiskPct.toFixed(2)}% vốn), cao hơn mức ${riskPct}% bạn chọn. Hãy cân nhắc tăng vốn hoặc chuyển sang tài khoản Cent / thu hẹp khoảng SL hợp lý.`
+        : `Minimum 0.01 Lot Warning: The smallest MT5 trade (0.01 lot) risks ${fmtUsd(actualRiskUsd)} (${actualRiskPct.toFixed(2)}% equity), exceeding your ${riskPct}% target. Consider higher equity or adjusted sizing.`;
+    } else {
+      minLotWarn.classList.add('hidden');
+    }
+
+    // Drawdown & Martingale Simulation
+    const streak = parseInt(simStreak.value, 10) || 5;
+    const basePct = parseFloat(simBaseRisk.value) || 1;
+    simStreakVal.textContent = isVi ? `${streak} lệnh` : `${streak} trades`;
+    simBaseRiskVal.textContent = `${basePct.toFixed(1)}%`;
+
+    const martLossPct = Math.min(100, (Math.pow(2, streak) - 1) * basePct);
+    const martEqLeft = Math.max(0, balance * (1 - martLossPct / 100));
+    simMartLoss.textContent = `-${martLossPct.toFixed(1)}%`;
+    simMartEq.textContent = '$' + Math.round(martEqLeft).toLocaleString('en-US');
+
+    if (martLossPct >= 99.9) {
+      simMartBadge.textContent = isVi ? 'CHÁY TÀI KHOẢN' : 'ACCOUNT WIPED';
+      simMartRecover.textContent = isVi
+        ? `Chuỗi ${streak} lệnh gấp thếp xóa sạch 100% tài khoản (Margin Call).`
+        : `A ${streak}-loss martingale streak wipes 100% of equity (Margin Call).`;
+    } else {
+      const recPct = (martLossPct / (100 - martLossPct)) * 100;
+      simMartBadge.textContent = martLossPct >= 40 ? (isVi ? 'NGUY KỊCH' : 'CRITICAL') : (isVi ? 'RỦI RO CAO' : 'HIGH RISK');
+      simMartRecover.textContent = isVi
+        ? `Cần lãi +${recPct.toFixed(1)}% trên phần vốn còn lại chỉ để hòa vốn.`
+        : `Requires +${recPct.toFixed(1)}% gain on remaining capital just to break even.`;
+    }
+
+    const fixedRemRatio = Math.pow(1 - basePct / 100, streak);
+    const fixedLossPct = (1 - fixedRemRatio) * 100;
+    const fixedEqLeft = balance * fixedRemRatio;
+    const fixedRecPct = (fixedLossPct / (100 - fixedLossPct)) * 100;
+    simFixedLoss.textContent = `-${fixedLossPct.toFixed(1)}%`;
+    simFixedEq.textContent = '$' + Math.round(fixedEqLeft).toLocaleString('en-US');
+    simFixedRecover.textContent = isVi
+      ? `Chỉ cần +${fixedRecPct.toFixed(1)}% để quay lại đỉnh vốn. Max DD lịch sử Bot No Pain No Gain 1: 5.63%.`
+      : `Only +${fixedRecPct.toFixed(1)}% needed to recover. No Pain No Gain 1 historical Max DD: 5.63%.`;
+
+    // Dynamic CTA adaptation based on equity
+    const balFormatted = '$' + Math.round(balance).toLocaleString('en-US');
+    if (balance < 500) {
+      ctaTitle.textContent = isVi
+        ? `Gợi Ý Theo Vốn ${balFormatted}: Copytrade 1-Click No Pain No Gain 1 (PU Prime)`
+        : `Recommendation for ${balFormatted} Equity: Copytrade 1-Click No Pain No Gain 1`;
+      ctaDesc.textContent = isVi
+        ? `Với vốn dưới $500, lựa chọn gọn nhất là Copytrade tự động trên app PU Prime (khởi điểm từ $200, không cần thuê VPS), theo sát chiến lược Myfxbook #12317041 (Max DD lịch sử 5.63%).`
+        : `With capital under $500, 1-Click Copytrading on PU Prime (starting from $200, zero VPS needed) mirrors the Myfxbook #12317041 track record (5.63% historical Max DD).`;
+    } else {
+      ctaTitle.textContent = isVi
+        ? `Gợi Ý Theo Vốn ${balFormatted}: Setup Bot EA MT5 No Pain No Gain 2 (Phí 0đ)`
+        : `Recommendation for ${balFormatted} Equity: Setup No Pain No Gain 2 Directly on MT5`;
+      ctaDesc.textContent = isVi
+        ? `Với vốn ${balFormatted}, bạn đủ chuẩn cài đặt EA chạy trực tiếp trên MT5 cá nhân (bảo mật Investor Password, tặng 1 tuần chạy thử) và đối chiếu trực tiếp dữ liệu thật trên Myfxbook #12317041.`
+        : `With ${balFormatted} capital, you qualify for direct personal MT5 setup (0 upfront fee via partner link, 7-day trial) backed by transparent Myfxbook #12317041 audit.`;
+    }
+  }
+
+  document.querySelectorAll('.inst-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentInst = btn.getAttribute('data-inst') || 'XAUUSD';
+      instSel.value = currentInst;
+      document.querySelectorAll('.inst-btn').forEach((b) => {
+        b.className = 'inst-btn px-3 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500';
+      });
+      btn.className = 'inst-btn px-3 py-2.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer bg-amber-500/20 border-amber-400 text-amber-300';
+      const spec = SPECS[currentInst];
+      slInp.value = slUnit === 'usd' ? spec.defaultSlUsd : spec.defaultSlPips;
+      updateSlUiForInstrument();
+      recalculate();
+    });
+  });
+
+  document.querySelectorAll('.bal-preset').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      balInp.value = btn.getAttribute('data-bal') || '1000';
+      recalculate();
+    });
+  });
+
+  document.querySelectorAll('.risk-preset').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      riskInp.value = btn.getAttribute('data-risk') || '1';
+      recalculate();
+    });
+  });
+
+  document.querySelectorAll('.sl-unit-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextUnit = btn.getAttribute('data-slunit') || 'usd';
+      if (nextUnit !== slUnit && currentInst === 'XAUUSD') {
+        const curVal = parseFloat(slInp.value) || 5;
+        slInp.value = nextUnit === 'pips' ? Math.round(curVal * 10) : (curVal / 10).toFixed(1);
+      }
+      slUnit = nextUnit;
+      document.querySelectorAll('.sl-unit-btn').forEach((b) => {
+        const active = b.getAttribute('data-slunit') === slUnit;
+        b.className = active
+          ? 'sl-unit-btn px-2 py-0.5 rounded bg-amber-500 text-slate-950 cursor-pointer'
+          : 'sl-unit-btn px-2 py-0.5 rounded text-slate-400 hover:text-white cursor-pointer';
+      });
+      updateSlUiForInstrument();
+      recalculate();
+    });
+  });
+
+  document.querySelectorAll('.rr-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentRr = parseFloat(btn.getAttribute('data-rr') || '2');
+      document.querySelectorAll('.rr-btn').forEach((b) => {
+        b.className = 'rr-btn py-2.5 rounded-xl text-xs font-mono font-extrabold border transition-all cursor-pointer bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500';
+      });
+      btn.className = 'rr-btn py-2.5 rounded-xl text-xs font-mono font-extrabold border transition-all cursor-pointer bg-cyan-500/20 border-cyan-400 text-cyan-300';
+      recalculate();
+    });
+  });
+
+  [balInp, riskInp, slInp, simStreak, simBaseRisk].forEach((el) => {
+    el.addEventListener('input', recalculate);
+  });
+
+  updateSlUiForInstrument();
+  recalculate();
+})();
+</script>

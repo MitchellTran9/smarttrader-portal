@@ -510,6 +510,9 @@ function normalizeHref(rawHref, lang = 'EN') {
     if (pLow === '/financial-news' || pLow === '/vi/tin-tuc-thi-truong-tai-chinh') {
       return isEn ? '/financial-news/' : '/vi/tin-tuc-thi-truong-tai-chinh/';
     }
+    if (pLow === '/cong-cu-tinh-lot-quan-tri-rui-ro' || pLow === '/vi/cong-cu-tinh-lot-quan-tri-rui-ro' || pLow === '/position-size-drawdown-calculator') {
+      return isEn ? '/position-size-drawdown-calculator/' : '/vi/cong-cu-tinh-lot-quan-tri-rui-ro/';
+    }
     if (pLow === '/about' || pLow === '/vi/about') {
       return isEn ? '/about/' : '/vi/about/';
     }
