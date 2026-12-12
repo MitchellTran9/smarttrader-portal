@@ -2,6 +2,32 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --color-gold: #f59e0b;
+  --color-gold-300: #fcd34d;
+  --color-gold-400: #fbbf24;
+  --color-gold-500: #f59e0b;
+  --color-dark-600: #334155;
+  --color-dark-700: #1e293b;
+  --color-dark-850: #0f172a;
+  --color-dark-900: #0b0f17;
+  --color-dark-950: #020617;
+}
+
+.glass-card {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  backdrop-filter: blur(12px);
+}
+
+.gold-gradient-text,
+.text-gradient-gold {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #fde68a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 /* Theme CSS Variables */
 :root {
   --bg-body: #f8fafc;
@@ -393,4 +419,146 @@ html:not(.dark) .banner-bullet {
 }
 html:not(.dark) .banner-micro {
   color: #64748b !important;
+}
+
+/* ========================================================
+   SMARTTRADER LIGHT MODE SURFACE, BUTTON & CONTRAST SYSTEM
+   ======================================================== */
+html:not(.dark) .glass-card {
+  background: #ffffff !important;
+  border: 1.5px solid #e2e8f0 !important;
+  box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.06) !important;
+}
+
+html:not(.dark) .gold-gradient-text,
+html:not(.dark) .text-gradient-gold {
+  background: linear-gradient(135deg, #b45309 0%, #d97706 60%, #92400e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html:not(.dark) header .bg-slate-800\/80,
+html:not(.dark) header .bg-slate-800\/90 {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html:not(.dark) header .text-slate-300 {
+  color: #334155 !important;
+}
+html:not(.dark) header .from-\[\#0b0f17\] {
+  --tw-gradient-from: #ffffff !important;
+}
+
+html:not(.dark) .bg-dark-950,
+html:not(.dark) .bg-dark-950\/80,
+html:not(.dark) .bg-dark-950\/60,
+html:not(.dark) .bg-dark-900,
+html:not(.dark) .bg-dark-850,
+html:not(.dark) .bg-slate-950,
+html:not(.dark) .bg-slate-950\/90,
+html:not(.dark) .bg-slate-950\/80,
+html:not(.dark) .bg-slate-950\/75,
+html:not(.dark) .bg-slate-950\/70,
+html:not(.dark) .bg-\[\#0b0f17\]\/95,
+html:not(.dark) .bg-white\/\[0\.02\],
+html:not(.dark) .bg-white\/\[0\.03\] {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+html:not(.dark) .bg-dark-700\/80,
+html:not(.dark) button.inst-btn:not([class*="bg-amber-"]):not([class*="bg-cyan-"]),
+html:not(.dark) button.bal-preset,
+html:not(.dark) button.risk-preset,
+html:not(.dark) button.rr-btn:not([class*="bg-cyan-"]),
+html:not(.dark) button.sl-unit-btn:not(.bg-amber-500),
+html:not(.dark) a.bg-slate-800:not([class*="banner-"]),
+html:not(.dark) a.bg-slate-800\/80:not([class*="banner-"]),
+html:not(.dark) a.bg-dark-700\/80 {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+html:not(.dark) button.inst-btn[class*="bg-amber-"],
+html:not(.dark) button.inst-btn[class*="bg-cyan-"],
+html:not(.dark) button.rr-btn[class*="bg-cyan-"],
+html:not(.dark) a.bg-cyan-500\/15 {
+  background-color: #fef3c7 !important;
+  color: #78350f !important;
+  border-color: #f59e0b !important;
+}
+
+html:not(.dark) button.rr-btn[class*="bg-cyan-"],
+html:not(.dark) a.bg-cyan-500\/15 {
+  background-color: #e0f2fe !important;
+  color: #0c4a6e !important;
+  border-color: #0284c7 !important;
+}
+
+html:not(.dark) .bg-amber-950\/20,
+html:not(.dark) .bg-amber-950\/30,
+html:not(.dark) .bg-amber-950\/60,
+html:not(.dark) .bg-amber-950\/80 {
+  background-color: #fffbeb !important;
+  border-color: #fcd34d !important;
+}
+
+html:not(.dark) .bg-rose-950\/25 {
+  background-color: #fff1f2 !important;
+  border-color: #fda4af !important;
+}
+html:not(.dark) .bg-rose-950\/25 .text-rose-200,
+html:not(.dark) .bg-rose-950\/25 .text-rose-300 {
+  color: #881337 !important;
+}
+
+html:not(.dark) .bg-emerald-950\/25,
+html:not(.dark) .bg-emerald-950\/40,
+html:not(.dark) .bg-emerald-950\/50 {
+  background-color: #ecfdf5 !important;
+  border-color: #6ee7b7 !important;
+}
+html:not(.dark) .bg-emerald-950\/25 .text-emerald-200,
+html:not(.dark) .bg-emerald-950\/25 .text-emerald-300,
+html:not(.dark) .bg-emerald-950\/40 .text-emerald-200\/80,
+html:not(.dark) .bg-emerald-950\/40 .text-emerald-300 {
+  color: #064e3b !important;
+}
+
+html:not(.dark) strong.text-white,
+html:not(.dark) div.text-white:not([class*="banner-cta"]):not([class*="bg-gradient"]),
+html:not(.dark) .text-slate-950 .text-white,
+html:not(.dark) .mono .text-white,
+html:not(.dark) .text-white:not([class*="banner-cta"]):not([class*="bg-emerald-"]):not([class*="bg-amber-"]):not([class*="bg-cyan-"]):not([class*="bg-gradient"]) {
+  color: #0f172a !important;
+}
+
+html:not(.dark) .text-amber-300:not([class*="banner-cta"]),
+html:not(.dark) .text-amber-400:not([class*="banner-cta"]),
+html:not(.dark) .text-gold-400 {
+  color: #b45309 !important;
+}
+html:not(.dark) .text-cyan-300:not([class*="banner-cta"]),
+html:not(.dark) .text-cyan-400:not([class*="banner-cta"]) {
+  color: #0369a1 !important;
+}
+html:not(.dark) .text-emerald-300:not([class*="banner-cta"]),
+html:not(.dark) .text-emerald-400:not([class*="banner-cta"]) {
+  color: #047857 !important;
+}
+html:not(.dark) .text-purple-400 {
+  color: #6d28d9 !important;
+}
+
+/* Reduced-motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

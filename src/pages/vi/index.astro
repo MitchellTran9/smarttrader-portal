@@ -54,7 +54,7 @@ const homeJsonLd = [
 >
   <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-2">
     <div class="text-center max-w-4xl mx-auto">
-      <h1 class="text-lg sm:text-xl lg:text-2xl font-extrabold text-white tracking-tight">
+      <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight">
         Tin Tài Chính, Phân Tích Vàng/Crypto &amp; Giải Pháp Bot EA MT5
       </h1>
       <p class="text-xs sm:text-sm text-slate-500 mt-1">
@@ -71,7 +71,7 @@ const homeJsonLd = [
           <article class="p-6 sm:p-7 rounded-3xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/40 transition-all duration-300 shadow-2xl group">
             <div class="flex flex-wrap items-center gap-3 mb-5">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30">
-                <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
                 TIN TIÊU ĐIỂM
               </span>
               <a href={getCategoryUrl(heroArticle.category, 'VI')} class="text-xs font-bold text-amber-400 bg-amber-950/60 border border-amber-800/60 px-3 py-1 rounded-full">
@@ -247,7 +247,7 @@ const homeJsonLd = [
       </a>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
       {analysisArticles.map((art) => (
         <article class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-amber-500/40 transition-all flex flex-col justify-between group">
           <div>
@@ -268,6 +268,25 @@ const homeJsonLd = [
           <a href={`/vi/p/${art.slug}/`} class="text-xs font-bold text-amber-400 hover:underline pt-2 border-t border-slate-800/60">Xem phân tích →</a>
         </article>
       ))}
+    </div>
+
+    <!-- Bottom Conversion Strip -->
+    <div class="banner-card-lead p-6 sm:p-8 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-6">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">KIỂM CHỨNG &amp; TỰ ĐỘNG HÓA MT5</span>
+        <h3 class="banner-title text-xl font-extrabold mt-1">Triển Khai Bot EA Vàng Hoặc Tính Rủi Ro Trước Khi Vào Lệnh</h3>
+        <p class="banner-desc text-xs sm:text-sm mt-1">
+          Đối chiếu lịch sử tài khoản thực Myfxbook (ID 12317041: Gain ~+24.5%, Max DD 5.63%) hoặc nhận 1 tuần chạy thử trên MT5.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <a href="/vi/bot-ea-trading/" class="banner-cta-primary-cyan px-6 py-3 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all">
+          Xem Bot EA MT5
+        </a>
+        <a href="/vi/cong-cu-tinh-lot-quan-tri-rui-ro/" class="banner-cta-primary-amber px-6 py-3 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all">
+          Máy Tính Lot &amp; Rủi Ro
+        </a>
+      </div>
     </div>
   </section>
 </Layout>

@@ -35,7 +35,7 @@ const signalPageUrl = isVi ? '/vi/trading-signal-vip/' : '/vip-trading-signals/'
         <label for="calcInstrument" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
           {isVi ? '1. Chọn Cặp Tài Sản Giao Dịch' : '1. Select Trading Instrument'}
         </label>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="instButtons">
+        <div id="instButtons" class="grid grid-cols-2 sm:grid-cols-3 gap-2" role="group" aria-label={isVi ? 'Chọn cặp tài sản giao dịch' : 'Select trading instrument'}>
           <button type="button" data-inst="XAUUSD" class="inst-btn px-3 py-2.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer bg-amber-500/20 border-amber-400 text-amber-300">
             XAUUSD (Gold)
           </button>
@@ -55,7 +55,7 @@ const signalPageUrl = isVi ? '/vi/trading-signal-vip/' : '/vip-trading-signals/'
             USDJPY
           </button>
         </div>
-        <select id="calcInstrument" class="sr-only" aria-hidden="true">
+        <select id="calcInstrument" class="hidden" aria-hidden="true">
           <option value="XAUUSD" selected>XAUUSD</option>
           <option value="BTCUSD">BTCUSD</option>
           <option value="EURUSD">EURUSD</option>
@@ -67,7 +67,7 @@ const signalPageUrl = isVi ? '/vi/trading-signal-vip/' : '/vip-trading-signals/'
 
       <!-- Account Balance -->
       <div class="mb-5">
-        <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
           <label for="calcBalance" class="text-xs font-bold uppercase tracking-wider text-slate-400">
             {isVi ? '2. Vốn Tài Khoản (USD)' : '2. Account Equity / Balance (USD)'}
           </label>
@@ -247,7 +247,7 @@ const signalPageUrl = isVi ? '/vi/trading-signal-vip/' : '/vip-trading-signals/'
       <div class="space-y-3.5">
         <!-- Martingale Card -->
         <div class="p-4 rounded-2xl bg-rose-950/35 border border-rose-500/35">
-          <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
             <span class="text-xs font-extrabold text-rose-300 uppercase tracking-wide">
               {isVi ? 'Gấp Thếp Martingale (x2 mỗi lệnh)' : 'Martingale Grid (x2 per loss)'}
             </span>
@@ -272,7 +272,7 @@ const signalPageUrl = isVi ? '/vi/trading-signal-vip/' : '/vip-trading-signals/'
 
         <!-- Hard Stop Loss Card -->
         <div class="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/35">
-          <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
             <span class="text-xs font-extrabold text-emerald-300 uppercase tracking-wide">
               {isVi ? 'Hard Stop-Loss Cố Định (Kỷ Luật)' : 'Fixed Hard Stop-Loss (Disciplined)'}
             </span>
