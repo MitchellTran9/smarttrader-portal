@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ArticleCroTrading from '../../components/ArticleCroTrading.astro';
+import TradingTerminalSidebar from '../../components/TradingTerminalSidebar.astro';
 import {
   getPublishedArticles,
   getArticleBySlug,
@@ -307,54 +308,7 @@ const articleJsonLd = [
       </article>
 
       <!-- RIGHT CONVERSION SIDEBAR (PURE TRADING) -->
-      <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
-        <div class="banner-card-cyan p-6 rounded-3xl relative overflow-hidden group transition-all duration-300 hover:-translate-y-1">
-          <div class="flex items-center justify-between mb-4">
-            <span class="banner-badge-cyan px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5">
-              🤖 QUANT EA BOT
-            </span>
-            <span class="text-xs text-cyan-600 dark:text-cyan-400 font-extrabold">Myfxbook DD 5.63%</span>
-          </div>
-          <h2 class="banner-title text-lg font-extrabold mb-2">MT5 Gold Bot: No Pain No Gain</h2>
-          <p class="banner-desc text-xs leading-relaxed mb-5">
-            Real MT5 portfolio audited on Myfxbook (ID 12317041 — Gain ~+24.5%, DD 5.63%). Request your 1-week trial setup.
-          </p>
-          <div class="space-y-2.5">
-            <a href="https://t.me/willrichus" target="_blank" rel="noopener noreferrer" class="banner-cta-primary-cyan w-full py-3 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12m-9-7h18M12 8a2.5 2.5 0 1 1 2.5-2.5c0 1.4-2.5 2.5-2.5 2.5zm0 0a2.5 2.5 0 1 0-2.5-2.5C9.5 6.9 12 8 12 8z"/></svg>
-              <span>CLAIM 1-WEEK FREE TRIAL (@willrichus)</span>
-            </a>
-            <a href="/automated-bot-trading/" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center transition-all block font-bold">
-              View Myfxbook 12317041 Track Record →
-            </a>
-            <a href="/position-size-drawdown-calculator/" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center transition-all block font-bold">
-              🧮 Free Lot &amp; Drawdown Calculator →
-            </a>
-          </div>
-        </div>
-
-        <div class="banner-card-amber p-6 rounded-3xl relative overflow-hidden group transition-all duration-300 hover:-translate-y-1">
-          <div class="flex items-center justify-between mb-4">
-            <span class="banner-badge-amber px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5">
-              👑 SMC VIP SIGNALS
-            </span>
-            <span class="text-xs text-amber-600 dark:text-amber-400 font-extrabold">R:R 1:2.8+</span>
-          </div>
-          <h2 class="banner-title text-lg font-extrabold mb-2">VIP Signals: Gold &amp; Crypto</h2>
-          <p class="banner-desc text-xs leading-relaxed mb-5">
-            Real-time MT5 webhook sync &amp; Telegram alerts. Free access via approved broker partners.
-          </p>
-          <div class="space-y-2.5">
-            <a href="/vip-trading-signals/" class="banner-cta-primary-amber w-full py-3 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M4 15l2-9 6 4 6-4 2 9z"/></svg>
-              <span>OPEN LIVE SIGNALS TERMINAL</span>
-            </a>
-            <a href="https://t.me/channelmcg" target="_blank" rel="noopener noreferrer" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center transition-all block font-bold">
-              Join Free Telegram Channel (@channelmcg) →
-            </a>
-          </div>
-        </div>
-      </aside>
+      <TradingTerminalSidebar lang="en" />
     </div>
   </div>
 </Layout>

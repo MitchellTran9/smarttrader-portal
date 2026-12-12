@@ -1,0 +1,278 @@
+---
+import { getInitialSidebarSignals } from '../lib/signalsCache.js';
+
+interface Props {
+  lang?: 'vi' | 'en';
+}
+
+const { lang = 'vi' } = Astro.props;
+const isEn = lang === 'en';
+
+const initialRows = await getInitialSidebarSignals();
+const botUrl = isEn ? '/automated-bot-trading/' : '/vi/bot-ea-trading/';
+const signalUrl = isEn ? '/vip-trading-signals/' : '/vi/trading-signal-vip/';
+const calcUrl = isEn ? '/position-size-drawdown-calculator/' : '/vi/cong-cu-tinh-lot-quan-tri-rui-ro/';
+const myfxbookUrl = 'https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041';
+---
+
+<aside
+  data-sidebar-kind="trading-terminal"
+  aria-label={isEn ? 'Live MT5 Telemetry & Signal Order Tape' : 'Dữ liệu thực chiến MT5 & Bảng lệnh trực tiếp'}
+  class="lg:col-span-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-5 lg:sticky lg:top-24"
+>
+  <!-- WIDGET 1: AUDITED MT5 EQUITY TELEMETRY -->
+  <section data-widget="bot-telemetry" class="terminal-widget p-6 flex flex-col justify-between">
+    <div>
+      <!-- Quiet Device Status Header -->
+      <div class="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-slate-400 mb-3">
+        <span class="inline-flex items-center gap-2 font-semibold tracking-wide text-slate-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+          <span>MT5 REAL · #12317041</span>
+        </span>
+        <a
+          href={myfxbookUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-slate-400 hover:text-emerald-400 transition-colors font-medium"
+        >
+          Myfxbook ↗
+        </a>
+      </div>
+
+      <h2 class="text-lg font-bold text-white tracking-tight leading-snug">
+        No Pain No Gain EA
+      </h2>
+      <p class="text-[13px] text-slate-400 leading-relaxed mt-1 mb-4">
+        {isEn
+          ? 'Automated Gold XAUUSD execution with hard stop-loss per order and zero martingale.'
+          : 'Tự động hóa Vàng XAUUSD với cắt lỗ cứng từng lệnh, không nhồi lưới Martingale.'}
+      </p>
+
+      <!-- Recessed Telemetry Screen (Two levels max) -->
+      <div class="terminal-panel overflow-hidden mb-4" data-visual>
+        <div class="grid grid-cols-3 divide-x terminal-divider border-b px-1 py-2.5 text-center font-mono tabular-nums">
+          <div class="px-2">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500">
+              {isEn ? 'Hist. Gain*' : 'Tăng trưởng*'}
+            </div>
+            <div class="text-sm font-bold text-emerald-400 mt-0.5">+24.5%</div>
+          </div>
+          <div class="px-2">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500">Max DD</div>
+            <div class="text-sm font-bold text-white mt-0.5">5.63%</div>
+          </div>
+          <div class="px-2">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500">
+              {isEn ? 'License' : 'Phí tool'}
+            </div>
+            <div class="text-sm font-bold text-slate-200 mt-0.5">{isEn ? '$0 IB' : '0đ IB'}</div>
+          </div>
+        </div>
+
+        <!-- Mini Equity Curve Sparkline -->
+        <div class="px-3.5 pt-3 pb-2.5">
+          <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 mb-1">
+            <span>{isEn ? 'Equity curve (1:500)' : 'Đường cong vốn thực'}</span>
+            <span class="text-emerald-400 font-semibold">Hard SL</span>
+          </div>
+          <svg
+            viewBox="0 0 280 56"
+            class="w-full h-14 overflow-visible block"
+            role="img"
+            aria-label={isEn ? 'Audited equity curve on Myfxbook #12317041' : 'Đường cong vốn kiểm chứng Myfxbook #12317041'}
+          >
+            <defs>
+              <linearGradient id="termEqGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10b981" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0.0" />
+              </linearGradient>
+            </defs>
+            <line x1="2" y1="48" x2="278" y2="48" stroke="rgba(148,163,184,0.18)" stroke-width="1" stroke-dasharray="3 3" />
+            <path
+              d="M2,46 C34,45 58,39 86,41 C114,42 136,29 168,26 C202,23 230,14 275,7 L275,52 L2,52 Z"
+              fill="url(#termEqGrad)"
+            />
+            <path
+              d="M2,46 C34,45 58,39 86,41 C114,42 136,29 168,26 C202,23 230,14 275,7"
+              fill="none"
+              stroke="#10b981"
+              stroke-width="1.85"
+              stroke-linecap="round"
+            />
+            <circle cx="275" cy="7" r="3" fill="#10b981" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <a
+        href={botUrl}
+        class="terminal-btn-primary w-full py-2.5 px-4 rounded-xl text-[13px] flex items-center justify-between group"
+      >
+        <span>{isEn ? 'Inspect record & 7-day trial' : 'Xem hồ sơ & chạy thử 7 ngày'}</span>
+        <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
+      </a>
+
+      <div class="mt-3 pt-2.5 border-t terminal-divider flex items-center justify-between gap-2 text-[11.5px] text-slate-400">
+        <a href={calcUrl} class="hover:text-amber-400 transition-colors font-medium">
+          {isEn ? 'Lot & Risk Calculator' : 'Máy tính Lot & Rủi ro'}
+        </a>
+        <a
+          href="https://t.me/willrichus"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-white transition-colors font-mono text-[11px]"
+        >
+          @willrichus ↗
+        </a>
+      </div>
+      <p class="text-[10.5px] text-slate-500 mt-1.5 leading-snug">
+        {isEn
+          ? '*Past Myfxbook telemetry does not guarantee future returns.'
+          : '*Hiệu suất lịch sử trên Myfxbook không đảm bảo lợi nhuận tương lai.'}
+      </p>
+    </div>
+  </section>
+
+  <!-- WIDGET 2: LIVE SIGNAL ORDER TAPE -->
+  <section data-widget="signal-tape" class="terminal-widget p-6 flex flex-col justify-between">
+    <div>
+      <div class="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-slate-400 mb-3">
+        <span class="inline-flex items-center gap-2 font-semibold tracking-wide text-slate-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+          <span>{isEn ? 'LIVE ORDER TAPE · SMC' : 'SỔ LỆNH THỰC TẾ · SMC'}</span>
+        </span>
+        <span class="text-slate-400">R:R 1:2.8+</span>
+      </div>
+
+      <h2 class="text-lg font-bold text-white tracking-tight leading-snug">
+        {isEn ? 'Live Signal Order Tape' : 'Tín Hiệu Vàng & Crypto'}
+      </h2>
+      <p class="text-[13px] text-slate-400 leading-relaxed mt-1 mb-4">
+        {isEn
+          ? 'Real-time orders streamed from our MT5 webhook and SMC desk.'
+          : 'Lệnh đồng bộ trực tiếp từ tài khoản MT5 và bàn phân tích SMC.'}
+      </p>
+
+      <!-- Recessed Live Order Tape Screen -->
+      <div class="terminal-panel divide-y terminal-divider overflow-hidden mb-4 font-mono tabular-nums" data-signal-tape-list data-visual>
+        {initialRows.map((row) => {
+          const isLongBuy = row.side === 'BUY' || row.side === 'LONG';
+          const sideCls = isLongBuy
+            ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/25'
+            : 'text-rose-400 bg-rose-500/10 border-rose-500/25';
+          const valCls = row.metaLabel === 'PnL'
+            ? (row.isPositive ? 'text-emerald-400' : 'text-rose-400')
+            : 'text-slate-200';
+          return (
+            <a
+              href={signalUrl}
+              class="terminal-row-hover px-3 py-2.5 flex items-center justify-between gap-2 text-xs block"
+            >
+              <div class="flex items-center gap-2 min-w-0">
+                <span class={`px-1.5 py-0.5 rounded text-[10px] font-bold border shrink-0 ${sideCls}`}>
+                  {row.side}
+                </span>
+                <span class="font-bold text-white truncate">{row.symbol}</span>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-[10.5px] text-slate-500 mr-1.5">@{row.entry}</span>
+                <span class={`text-[11px] font-bold ${valCls}`}>
+                  {row.metaLabel}: {row.metaVal}
+                </span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+
+    <div>
+      <a
+        href={signalUrl}
+        class="terminal-btn-primary w-full py-2.5 px-4 rounded-xl text-[13px] flex items-center justify-between group"
+      >
+        <span>{isEn ? 'Open full live signal feed' : 'Mở bảng tín hiệu trực tiếp'}</span>
+        <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
+      </a>
+
+      <div class="mt-3 pt-2.5 border-t terminal-divider flex items-center justify-between gap-2 text-[11.5px] text-slate-400">
+        <span>{isEn ? 'Free via partner IB' : 'Miễn phí qua đối tác'}</span>
+        <a
+          href="https://t.me/channelmcg"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-white transition-colors font-mono text-[11px]"
+        >
+          @channelmcg ↗
+        </a>
+      </div>
+    </div>
+  </section>
+</aside>
+
+<script is:inline define:vars={{ signalUrl }}>
+  (async function refreshSidebarSignalTape() {
+    const containers = document.querySelectorAll('[data-signal-tape-list]');
+    if (!containers.length) return;
+    try {
+      const res = await fetch('https://signal.smarttrader.vip/api/signals');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || typeof data !== 'object') return;
+
+      const rows = [];
+      const goldList = Array.isArray(data.gold_mt5) ? data.gold_mt5 : [];
+      const openGold = goldList.filter((g) => g && g.status === 'OPEN');
+      const pickedGold = (openGold.length ? openGold : goldList).slice(0, 1);
+
+      pickedGold.forEach((g) => {
+        const cleanSym = String(g.symbol || 'XAUUSD').replace(/\.[a-z0-9]+$/i, '').toUpperCase();
+        const side = String(g.type || 'BUY').toUpperCase();
+        const isOpen = g.status === 'OPEN';
+        const profit = parseFloat(g.profit || 0);
+        const sign = profit >= 0 ? '+' : '-';
+        rows.push({
+          side,
+          symbol: cleanSym,
+          entry: g.entry ? String(g.entry) : 'Market',
+          metaLabel: isOpen ? 'SL' : 'PnL',
+          metaVal: isOpen ? String(g.sl || 'Hard SL') : `${sign}$${Math.abs(profit).toFixed(1)}`,
+          isPositive: isOpen ? true : profit >= 0,
+        });
+      });
+
+      const cryptoList = Array.isArray(data.crypto_telegram) ? data.crypto_telegram : [];
+      cryptoList.slice(0, 3 - rows.length).forEach((c) => {
+        const side = String(c.action || 'LONG').toUpperCase();
+        const rawEntry = String(c.entry || 'Market').split(/\s*-\s*/)[0].trim();
+        const tp0 = Array.isArray(c.tps) && c.tps.length > 0 ? String(c.tps[0]) : '';
+        rows.push({
+          side,
+          symbol: String(c.symbol || 'BTC/USDT').toUpperCase(),
+          entry: rawEntry,
+          metaLabel: tp0 ? 'TP1' : 'SL',
+          metaVal: tp0 || String(c.sl || '---'),
+          isPositive: side === 'LONG' || side === 'BUY',
+        });
+      });
+
+      if (!rows.length) return;
+      const html = rows.slice(0, 3).map((r) => {
+        const isLongBuy = r.side === 'BUY' || r.side === 'LONG';
+        const sideCls = isLongBuy
+          ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/25'
+          : 'text-rose-400 bg-rose-500/10 border-rose-500/25';
+        const valCls = r.metaLabel === 'PnL'
+          ? (r.isPositive ? 'text-emerald-400' : 'text-rose-400')
+          : 'text-slate-200';
+        return `<a href="${signalUrl}" class="terminal-row-hover px-3 py-2.5 flex items-center justify-between gap-2 text-xs block"><div class="flex items-center gap-2 min-w-0"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold border shrink-0 ${sideCls}">${r.side}</span><span class="font-bold text-white truncate">${r.symbol}</span></div><div class="text-right shrink-0"><span class="text-[10.5px] text-slate-500 mr-1.5">@${r.entry}</span><span class="text-[11px] font-bold ${valCls}">${r.metaLabel}: ${r.metaVal}</span></div></a>`;
+      }).join('');
+
+      containers.forEach((el) => {
+        el.innerHTML = html;
+      });
+    } catch (_) {}
+  })();
+</script>

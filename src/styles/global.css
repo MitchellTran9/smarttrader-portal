@@ -553,6 +553,89 @@ html:not(.dark) .text-purple-400 {
   color: #6d28d9 !important;
 }
 
+/* ========================================================
+   ANTI-SLOP PRODUCT TERMINAL WIDGET SYSTEM (DARK & LIGHT)
+   ======================================================== */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.terminal-widget {
+  background-color: #111622;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  border-radius: 20px;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.terminal-widget:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 14px 28px -10px rgba(0, 0, 0, 0.55);
+}
+
+.terminal-panel {
+  background-color: #090d16;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+}
+
+.terminal-divider {
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+.terminal-row-hover {
+  transition: background-color 0.15s ease;
+}
+.terminal-row-hover:hover {
+  background-color: rgba(255, 255, 255, 0.035);
+}
+
+.terminal-btn-primary {
+  background-color: #f8fafc !important;
+  color: #090d16 !important;
+  border: 1px solid #f8fafc !important;
+  font-weight: 700;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+.terminal-btn-primary:hover {
+  background-color: #e2e8f0 !important;
+  color: #090d16 !important;
+}
+.terminal-btn-primary:active {
+  transform: translateY(1px);
+}
+
+html:not(.dark) .terminal-widget {
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+html:not(.dark) .terminal-widget:hover {
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.09) !important;
+}
+html:not(.dark) .terminal-panel {
+  background-color: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+}
+html:not(.dark) .terminal-divider {
+  border-color: #e2e8f0 !important;
+}
+html:not(.dark) .terminal-row-hover:hover {
+  background-color: #f1f5f9 !important;
+}
+html:not(.dark) .terminal-btn-primary,
+html:not(.dark) .terminal-btn-primary span {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+html:not(.dark) .terminal-btn-primary:hover,
+html:not(.dark) .terminal-btn-primary:hover span {
+  background-color: #1e293b !important;
+  color: #ffffff !important;
+}
+
 /* Reduced-motion accessibility */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

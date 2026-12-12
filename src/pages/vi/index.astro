@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import TradingTerminalSidebar from '../../components/TradingTerminalSidebar.astro';
 import { getPublishedArticles, getCategoryUrl, getCategoryLabel } from '../../lib/notion.js';
 
 const allArticles = await getPublishedArticles(null, 'VI');
@@ -149,53 +150,7 @@ const homeJsonLd = [
       </div>
 
       <!-- SIDEBAR PURE TRADING -->
-      <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
-        <div class="banner-card-cyan p-6 rounded-3xl relative overflow-hidden group">
-          <div class="flex items-center justify-between mb-4">
-            <span class="banner-badge-cyan px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5">
-              🤖 BOT EA MT5
-            </span>
-            <span class="text-xs text-cyan-600 dark:text-cyan-400 font-extrabold">Myfxbook DD 5.63%</span>
-          </div>
-          <h2 class="banner-title text-lg font-extrabold mb-2">Bot EA Vàng: No Pain No Gain</h2>
-          <p class="banner-desc text-xs leading-relaxed mb-5">
-            Tài khoản thực MT5 xác thực Myfxbook (ID 12317041 — Tăng trưởng ~+24.5%, Max DD 5.63%). Tặng 1 tuần chạy thử!
-          </p>
-          <div class="space-y-2.5">
-            <a href="https://t.me/willrichus" target="_blank" rel="noopener noreferrer" class="banner-cta-primary-cyan w-full py-3 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2">
-              NHẬN DÙNG THỬ 1 TUẦN (@willrichus)
-            </a>
-            <a href="/vi/bot-ea-trading/" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center block font-bold">
-              Xem Chi Tiết &amp; Lịch Sử Myfxbook 12317041 →
-            </a>
-            <div class="pt-2.5 border-t border-slate-800/70 flex items-center justify-between gap-2 text-[11px] font-semibold">
-              <a href="https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:underline">📊 Myfxbook #12317041 ↗</a>
-              <a href="https://puprime.org/forex-trading-account/?affid=27133479" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">⚡ PU Prime MT5 ↗</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="banner-card-amber p-6 rounded-3xl relative overflow-hidden group">
-          <div class="flex items-center justify-between mb-4">
-            <span class="banner-badge-amber px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5">
-              👑 SMC VIP SIGNALS
-            </span>
-            <span class="text-xs text-amber-600 dark:text-amber-400 font-extrabold">R:R 1:2.8+</span>
-          </div>
-          <h2 class="banner-title text-lg font-extrabold mb-2">Tín Hiệu VIP Vàng &amp; Crypto</h2>
-          <p class="banner-desc text-xs leading-relaxed mb-5">
-            Đồng bộ lệnh realtime từ MT5. Tham gia miễn phí khi đăng ký qua sàn đối tác uy tín.
-          </p>
-          <div class="space-y-2.5">
-            <a href="/vi/trading-signal-vip/" class="banner-cta-primary-amber w-full py-3 px-4 rounded-xl font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2">
-              XEM BẢNG TÍN HIỆU REALTIME
-            </a>
-            <a href="https://t.me/channelmcg" target="_blank" rel="noopener noreferrer" class="banner-cta-secondary w-full py-2 px-4 rounded-xl text-xs text-center block font-bold">
-              Vào Kênh Telegram Free (@channelmcg) →
-            </a>
-          </div>
-        </div>
-      </aside>
+      <TradingTerminalSidebar lang="vi" />
     </div>
   </section>
 
