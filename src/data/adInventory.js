@@ -311,7 +311,7 @@ export function getSponsoredSpotlightItems(lang = 'vi') {
       href: BINANCE_REF_URL,
       external: true,
       sponsored: true,
-      image: '/images/ads/smarttrader-cover-visual.webp',
+      image: '/images/ads/partner-exchange-visual.webp',
       tag: 'BINANCE',
     },
   ];

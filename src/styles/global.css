@@ -193,8 +193,18 @@ html:not(.dark) .prose pre code {
   background-color: transparent !important;
   color: #0f172a !important;
 }
+html:not(.dark) .prose h2:not(.bg-clip-text) {
+  color: #0f172a !important;
+}
+html:not(.dark) .prose h3 {
+  color: #92400e !important;
+}
 html:not(.dark) .prose .bg-clip-text.text-transparent {
-  background-image: linear-gradient(90deg, #b45309 0%, #d97706 55%, #0f766e 100%) !important;
+  background-image: linear-gradient(90deg, #92400e 0%, #b45309 55%, #0f766e 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
 }
 
 /* 5. Product & Conversion Hub Cards */
@@ -737,6 +747,7 @@ html:not(.dark) .ed-ad-partner-link {
 }
 
 .ed-ad-unit {
+  isolation: isolate;
   background-color: #0d1117 !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-radius: 12px;
@@ -796,20 +807,50 @@ html:not(.dark) .ed-ad-unit:hover {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.03em;
-  background-color: rgba(24, 24, 27, 0.84) !important;
-  color: #e2e8f0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  backdrop-filter: blur(4px);
+  background-color: rgba(15, 23, 42, 0.95) !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
 }
 .ed-ad-badge-gold {
-  background-color: rgba(45, 31, 8, 0.88) !important;
+  background-color: #2b1e07 !important;
   color: #fcd34d !important;
-  border-color: rgba(251, 191, 36, 0.35) !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
 }
 .ed-ad-badge-emerald {
-  background-color: rgba(6, 46, 36, 0.88) !important;
+  background-color: #052e22 !important;
   color: #6ee7b7 !important;
-  border-color: rgba(52, 211, 153, 0.35) !important;
+  border-color: rgba(52, 211, 153, 0.45) !important;
+}
+html:not(.dark) .ed-ad-unit .ed-ad-title {
+  color: #ffffff !important;
+}
+html:not(.dark) .ed-ad-unit .ed-ad-sub {
+  color: #cbd5e1 !important;
+}
+html:not(.dark) .ed-ad-unit .ed-ad-eyebrow-emerald {
+  color: #34d399 !important;
+}
+html:not(.dark) .ed-ad-unit .ed-ad-eyebrow-gold {
+  color: #fbbf24 !important;
+}
+html:not(.dark) .ed-ad-unit .ed-ad-eyebrow-cyan {
+  color: #38bdf8 !important;
+}
+html:not(.dark) .ed-ad-unit .ed-ad-cta-emerald {
+  background-color: #10b981 !important;
+  color: #042f2e !important;
+}
+html:not(.dark) .ed-ad-unit .ed-ad-cta-gold {
+  background-color: #f59e0b !important;
+  color: #090d16 !important;
+}
+html:not(.dark) .ed-ad-badge-gold {
+  background-color: #2b1e07 !important;
+  color: #fcd34d !important;
+}
+html:not(.dark) .ed-ad-badge-emerald {
+  background-color: #052e22 !important;
+  color: #6ee7b7 !important;
 }
 
 .ed-ad-eyebrow {
@@ -909,7 +950,6 @@ html:not(.dark) .ed-ad-unit:hover {
   display: inline-block;
   flex-shrink: 0;
   animation: edDotPulse 2.2s ease-in-out infinite;
-  will-change: transform, opacity;
 }
 .ed-dot-emerald { background-color: #34d399; }
 .ed-dot-cyan { background-color: #38bdf8; }
@@ -926,7 +966,6 @@ html:not(.dark) .ed-ad-unit:hover {
   pointer-events: none;
   z-index: 0;
   animation: edAmbientDrift 9s ease-in-out infinite;
-  will-change: transform, opacity;
 }
 .ed-ad-unit-cyan .ed-ambient-orb {
   background: radial-gradient(circle, rgba(6, 182, 212, 0.18) 0%, rgba(245, 158, 11, 0.05) 45%, transparent 72%);
@@ -945,7 +984,6 @@ html:not(.dark) .ed-ad-unit:hover {
   pointer-events: none;
   z-index: 15;
   animation: edScanlineSlide 5.5s ease-in-out infinite;
-  will-change: transform, opacity;
 }
 .ed-ad-unit-cyan .ed-scanline-top {
   background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.75) 50%, transparent 100%);
@@ -961,7 +999,6 @@ html:not(.dark) .ed-ad-unit:hover {
   background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.7) 50%, transparent 100%);
   pointer-events: none;
   animation: edSheenSweep 4.2s ease-in-out infinite;
-  will-change: transform, opacity;
 }
 
 .ed-motion-stage {
@@ -1061,7 +1098,6 @@ html:not(.dark) .ed-ad-unit:hover {
   background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
   pointer-events: none;
   animation: edCoverGlint 5.2s ease-in-out infinite;
-  will-change: transform, opacity;
 }
 
 [data-ad-slot][data-in-view="false"] * {

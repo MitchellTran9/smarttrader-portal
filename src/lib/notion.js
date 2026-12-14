@@ -615,7 +615,7 @@ export function renderBlockToHtml(block, options = {}) {
     case 'heading_1':
       return `<h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-10 mb-4 border-b border-slate-800 pb-3">${renderRichText(block.heading_1?.rich_text, options)}</h2>`;
     case 'heading_2':
-      return `<h2 class="text-xl sm:text-2xl font-bold text-white mt-8 mb-3 bg-gradient-to-r from-amber-400 to-cyan-300 bg-clip-text text-transparent">${renderRichText(block.heading_2?.rich_text, options)}</h2>`;
+      return `<h2 class="text-xl sm:text-2xl font-bold mt-8 mb-3 bg-gradient-to-r from-amber-400 to-cyan-300 bg-clip-text text-transparent">${renderRichText(block.heading_2?.rich_text, options)}</h2>`;
     case 'heading_3':
       return `<h3 class="text-lg sm:text-xl font-bold text-amber-300 mt-6 mb-2">${renderRichText(block.heading_3?.rich_text, options)}</h3>`;
     case 'bulleted_list_item':
