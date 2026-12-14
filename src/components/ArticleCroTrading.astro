@@ -23,6 +23,8 @@ const calcUrl = isEn ? '/position-size-drawdown-calculator/' : '/vi/cong-cu-tinh
 const botUrl = isEn ? '/automated-bot-trading/' : '/vi/bot-ea-trading/';
 const signalUrl = isEn ? '/vip-trading-signals/' : '/vi/trading-signal-vip/';
 const myfxbookUrl = 'https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041';
+const puprimeUrl = 'https://puprime.org/forex-trading-account/?affid=27133479';
+const binanceUrl = 'https://www.binance.com/register?ref=I2YXFQRI';
 const supportUrl = 'https://t.me/willrichus';
 const channelUrl = 'https://t.me/channelmcg';
 
@@ -122,92 +124,93 @@ const midCopy = midCopyMap[topic][isEn ? 'en' : 'vi'];
     data-cro-portal="smarttrader"
     data-cro-position="end"
     aria-label={isEn ? 'Verified MT5 Execution & Risk Tools' : 'Kiểm chứng MT5 & Công cụ quản trị rủi ro'}
-    class="banner-card-amber p-6 sm:p-7 rounded-3xl mt-10"
+    class="terminal-widget p-6 sm:p-7 mt-10"
   >
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-      <span class="banner-badge-amber px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider">
-        📊 {isEn ? 'VERIFIED REAL MT5 TELEMETRY' : 'HỒ SƠ KIỂM CHỨNG MT5 THỰC TẾ'}
+    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-slate-400 mb-3">
+      <span class="inline-flex items-center gap-2 font-semibold tracking-wide text-slate-300">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+        <span>{isEn ? 'VERIFIED REAL MT5 TELEMETRY' : 'HỒ SƠ KIỂM CHỨNG MT5 THỰC TẾ'}</span>
       </span>
       <a
         href={myfxbookUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="banner-badge-cyan px-3 py-1 rounded-full text-[11px] font-extrabold hover:opacity-90 transition-opacity"
+        class="text-amber-400 font-semibold hover:underline"
       >
-        {isEn ? 'Verify Myfxbook ID #12317041 ↗' : 'Đối chiếu Myfxbook ID #12317041 ↗'}
+        {isEn ? 'Verify Myfxbook #12317041 ↗' : 'Đối chiếu Myfxbook #12317041 ↗'}
       </a>
     </div>
 
-    <h2 class="banner-title text-xl sm:text-2xl font-extrabold mb-2">
+    <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight mb-2">
       {isEn
         ? 'Trade With Hard Stop-Loss Discipline Instead of Emotion'
         : 'Triển Khai Kỷ Luật Hard Stop-Loss Thay Vì Giao Dịch Cảm Tính'}
     </h2>
-    <p class="banner-desc text-xs sm:text-sm leading-relaxed mb-5">
+    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-5">
       {isEn
         ? 'Audit real-account execution before connecting capital: strict stop-loss per order, zero martingale, zero toxic grid averaging.'
         : 'Đối chiếu dữ liệu tài khoản thực trước khi kết nối vốn: cắt lỗ cứng từng lệnh, không gồng lỗ Martingale, không nhồi lưới vô hạn.'}
     </p>
 
-    <!-- 4-Metric Verification Strip -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5">
-      <div class="banner-meta-box p-3 rounded-xl">
-        <div class="banner-meta-box-label text-[10px] font-bold uppercase tracking-wider">
+    <!-- 4-Metric Verification Strip inside Recessed Panel -->
+    <div class="terminal-panel grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x terminal-divider overflow-hidden mb-5 font-mono tabular-nums">
+      <div class="p-3.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
           {isEn ? 'Historical Gain*' : 'Tăng trưởng lịch sử*'}
-        </div>
-        <div class="banner-meta-box-val text-base sm:text-lg font-extrabold mt-0.5 text-emerald-500 dark:text-emerald-400">
+        </span>
+        <span class="text-base sm:text-lg font-extrabold mt-0.5 text-emerald-400 block">
           ~+24.5%
-        </div>
+        </span>
       </div>
-      <div class="banner-meta-box p-3 rounded-xl">
-        <div class="banner-meta-box-label text-[10px] font-bold uppercase tracking-wider">
+      <div class="p-3.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
           {isEn ? 'Max Drawdown' : 'Sụt giảm tối đa'}
-        </div>
-        <div class="banner-meta-box-val text-base sm:text-lg font-extrabold mt-0.5">
+        </span>
+        <span class="text-base sm:text-lg font-extrabold mt-0.5 text-white block">
           5.63%
-        </div>
+        </span>
       </div>
-      <div class="banner-meta-box p-3 rounded-xl">
-        <div class="banner-meta-box-label text-[10px] font-bold uppercase tracking-wider">
+      <div class="p-3.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
           {isEn ? 'Account Type' : 'Loại tài khoản'}
-        </div>
-        <div class="banner-meta-box-val text-sm sm:text-base font-extrabold mt-1">
-          Real MT5 • 1:500
-        </div>
+        </span>
+        <span class="text-sm sm:text-base font-extrabold mt-1 text-white block">
+          Real MT5 · 1:500
+        </span>
       </div>
-      <div class="banner-meta-box p-3 rounded-xl">
-        <div class="banner-meta-box-label text-[10px] font-bold uppercase tracking-wider">
+      <div class="p-3.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
           {isEn ? 'Risk Architecture' : 'Cơ chế bảo vệ'}
-        </div>
-        <div class="banner-meta-box-val text-sm sm:text-base font-extrabold mt-1">
-          Hard SL • No Grid
-        </div>
+        </span>
+        <span class="text-sm sm:text-base font-extrabold mt-1 text-white block">
+          Hard SL · No Grid
+        </span>
       </div>
     </div>
 
     <!-- 2-Tier Capital Path -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
-      <div class="banner-meta-box p-4 rounded-2xl">
-        <div class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-1">
-          {isEn ? 'Tier 1 • $200 – $500 Capital' : 'Nhánh 1 • Vốn $200 – $500'}
-        </div>
-        <div class="banner-meta-box-val text-sm font-extrabold mb-1">
+      <div class="terminal-panel p-4">
+        <span class="text-[10.5px] font-mono font-bold uppercase tracking-wider text-cyan-400 block mb-1">
+          {isEn ? 'Tier 1 · $200 – $500 Capital' : 'Nhánh 1 · Vốn $200 – $500'}
+        </span>
+        <p class="text-sm font-extrabold text-white mb-1">
           {isEn ? '1-Click Copytrade: No Pain No Gain 1' : 'Copytrade 1-Click: No Pain No Gain 1'}
-        </div>
-        <p class="banner-desc text-xs leading-relaxed">
+        </p>
+        <p class="text-xs text-slate-400 leading-relaxed">
           {isEn
             ? 'Direct execution on PU Prime without needing your own 24/7 Windows VPS.'
             : 'Sao chép trực tiếp trên sàn đối tác PU Prime, không cần thuê VPS hay canh biểu đồ.'}
         </p>
       </div>
-      <div class="banner-meta-box p-4 rounded-2xl">
-        <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1">
-          {isEn ? 'Tier 2 • $500+ Capital' : 'Nhánh 2 • Vốn $500+'}
-        </div>
-        <div class="banner-meta-box-val text-sm font-extrabold mb-1">
+      <div class="terminal-panel p-4">
+        <span class="text-[10.5px] font-mono font-bold uppercase tracking-wider text-amber-400 block mb-1">
+          {isEn ? 'Tier 2 · $500+ Capital' : 'Nhánh 2 · Vốn $500+'}
+        </span>
+        <p class="text-sm font-extrabold text-white mb-1">
           {isEn ? 'MT5 Bot EA: No Pain No Gain 2' : 'Cài Bot EA MT5: No Pain No Gain 2'}
-        </div>
-        <p class="banner-desc text-xs leading-relaxed">
+        </p>
+        <p class="text-xs text-slate-400 leading-relaxed">
           {isEn
             ? 'Run directly on your personal MT5 ($0 license via partner IB + 1-week supervised trial).'
             : 'Chạy trực tiếp trên MT5 cá nhân (0đ bản quyền qua đối tác + hỗ trợ cài thử 1 tuần).'}
@@ -215,50 +218,39 @@ const midCopy = midCopyMap[topic][isEn ? 'en' : 'vi'];
       </div>
     </div>
 
-    <!-- Action Row -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+    <!-- Single Crisp Primary CTA + Secondary Calculator -->
+    <div class="flex flex-col sm:flex-row gap-3 mb-3">
       <a
         href={botUrl}
-        class="banner-cta-primary-amber py-3 px-4 rounded-xl text-xs font-extrabold uppercase tracking-wider text-center transition-all"
+        class="terminal-btn-primary py-3 px-5 rounded-xl text-[13px] flex items-center justify-center gap-2 group flex-1"
       >
-        {isEn ? '🤖 Open Bot EA & Copytrade Hub' : '🤖 Xem Bot EA & Copytrade 1-Click'}
+        <span>{isEn ? 'Open Bot EA & 1-Click Copytrade Hub' : 'Xem Hồ Sơ Bot EA & Copytrade 1-Click'}</span>
+        <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
       </a>
-      <a
-        href={supportUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="banner-cta-primary-cyan py-3 px-4 rounded-xl text-xs font-extrabold uppercase tracking-wider text-center transition-all"
-      >
-        {isEn ? '🎁 Request 1-Week Trial (@willrichus)' : '🎁 Nhận 1 Tuần Chạy Thử (@willrichus)'}
-      </a>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
       <a
         href={calcUrl}
-        class="banner-cta-secondary py-2.5 px-4 rounded-xl text-xs font-bold text-center transition-all"
+        class="terminal-tab is-active py-3 px-4 rounded-xl text-xs font-bold text-center whitespace-nowrap"
       >
-        {isEn ? '🧮 Free Position Size & Drawdown Calculator' : '🧮 Máy Tính Lot & Rủi Ro Drawdown'}
+        {isEn ? 'Lot & Drawdown Calculator' : 'Máy tính Lot & Rủi ro'}
       </a>
-      <div class="grid grid-cols-2 gap-2">
-        <a
-          href={signalUrl}
-          class="banner-cta-secondary py-2.5 px-3 rounded-xl text-xs font-bold text-center transition-all"
-        >
-          {isEn ? '👑 VIP Signals' : '👑 Tín Hiệu VIP'}
-        </a>
-        <a
-          href={channelUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="banner-cta-secondary py-2.5 px-3 rounded-xl text-xs font-bold text-center transition-all"
-        >
-          {isEn ? 'Telegram Free ↗' : 'Telegram Free ↗'}
-        </a>
-      </div>
     </div>
 
-    <p class="banner-micro text-[11px] leading-relaxed">
+    <div class="mt-3 pt-2.5 border-t terminal-divider flex flex-wrap items-center justify-between gap-3 text-[11.5px] text-slate-400 font-mono">
+      <a href={supportUrl} target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">
+        {isEn ? '7-Day Trial @willrichus ↗' : 'Nhận thử 7 ngày @willrichus ↗'}
+      </a>
+      <a href={channelUrl} target="_blank" rel="noopener noreferrer" class="hover:text-cyan-400 transition-colors">
+        {isEn ? 'SMC Signals @channelmcg ↗' : 'Tín hiệu @channelmcg ↗'}
+      </a>
+      <a href={puprimeUrl} target="_blank" rel="noopener noreferrer sponsored" class="text-amber-400 hover:underline font-semibold">
+        PU Prime MT5 ↗
+      </a>
+      <a href={binanceUrl} target="_blank" rel="noopener noreferrer sponsored" class="text-amber-400 hover:underline font-semibold">
+        Binance Crypto ↗
+      </a>
+    </div>
+
+    <p class="text-[11px] text-slate-500 mt-2.5 leading-relaxed">
       {isEn
         ? '*Historical telemetry from public Myfxbook portfolio #12317041 is provided for transparency only and does not guarantee future profit. Margin/CFD trading carries substantial risk of capital loss.'
         : '*Số liệu quá khứ trích xuất từ tài khoản thực Myfxbook #12317041 chỉ mang tính minh bạch đối chiếu, không phải cam kết lợi nhuận tương lai. Giao dịch ký quỹ/CFD luôn tiềm ẩn rủi ro mất vốn.'}

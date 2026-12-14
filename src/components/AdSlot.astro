@@ -1,0 +1,428 @@
+---
+import { resolveCampaign, PUPRIME_REGISTER_URL, BINANCE_REF_URL } from '../data/adInventory.js';
+
+interface Props {
+  placement: 'top-billboard' | 'home-mid-strip' | 'article-mid' | 'sidebar-mrec' | 'partner-cross-promo';
+  lang?: 'vi' | 'en';
+  campaignId?: string;
+  contextText?: string;
+  sticky?: boolean;
+}
+
+const {
+  placement,
+  lang = 'en',
+  campaignId,
+  contextText = '',
+  sticky = false,
+} = Astro.props;
+
+const isEn = lang === 'en';
+const ad = resolveCampaign({ slot: placement, lang, campaignId, contextText });
+const relAttr = ad.sponsored
+  ? 'noopener noreferrer sponsored nofollow'
+  : 'noopener noreferrer';
+const linkProps = ad.external
+  ? { target: '_blank', rel: relAttr }
+  : {};
+
+const accentClass =
+  ad.accent === 'gold'
+    ? 'ed-ad-eyebrow-gold'
+    : ad.accent === 'cyan'
+    ? 'ed-ad-eyebrow-cyan'
+    : 'ed-ad-eyebrow-emerald';
+
+const dotClass =
+  ad.accent === 'gold'
+    ? 'ed-dot-gold'
+    : ad.accent === 'cyan'
+    ? 'ed-dot-cyan'
+    : 'ed-dot-emerald';
+
+const unitVariantClass =
+  ad.accent === 'gold'
+    ? 'ed-ad-unit-gold'
+    : ad.accent === 'cyan'
+    ? 'ed-ad-unit-cyan'
+    : 'ed-ad-unit-emerald';
+
+const ctaVariantClass =
+  ad.accent === 'gold'
+    ? 'ed-ad-cta-gold'
+    : ad.accent === 'emerald'
+    ? 'ed-ad-cta-emerald'
+    : '';
+
+const tickerDoubled = [...ad.tickerRows, ...ad.tickerRows];
+---
+
+{placement === 'top-billboard' ? (
+  <aside
+    data-ad-slot="top-billboard"
+    data-ad-campaign={ad.id}
+    data-in-view="true"
+    aria-label={isEn ? 'Sponsored promotion' : 'Quảng cáo tài trợ'}
+    class="ed-ad-well"
+  >
+    <div class="max-w-[970px] mx-auto px-3 sm:px-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+        <span class="ed-ad-well-label">
+          {isEn ? 'ADVERTISEMENT · SMARTTRADER.VIP' : 'QUẢNG CÁO · SMARTTRADER.VIP'}
+        </span>
+        <span class="ed-ad-well-helper">
+          <span>{isEn ? 'Partner accounts:' : 'Mở tài khoản đối tác:'}</span>
+          <a
+            href={PUPRIME_REGISTER_URL}
+            target="_blank"
+            rel="noopener noreferrer sponsored"
+            class="ed-ad-partner-link"
+          >
+            PU Prime MT5 ↗
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href={BINANCE_REF_URL}
+            target="_blank"
+            rel="noopener noreferrer sponsored"
+            class="ed-ad-partner-link"
+          >
+            Binance Crypto ↗
+          </a>
+        </span>
+      </div>
+
+      <a
+        href={ad.href}
+        {...linkProps}
+        class={`ed-ad-unit ed-ad-billboard ${unitVariantClass} group block relative overflow-hidden`}
+      >
+        <div class={`ed-ambient-orb ${ad.accent === 'gold' ? 'ed-ambient-orb-gold' : ''}`} aria-hidden="true"></div>
+        <div class={`ed-scanline-top ${ad.accent === 'gold' ? 'ed-scanline-gold' : ''}`} aria-hidden="true"></div>
+        <span class={`ed-ad-badge ${ad.accent === 'gold' ? 'ed-ad-badge-gold' : ''}`} aria-label={isEn ? 'Advertisement' : 'Quảng cáo'}>Ad</span>
+
+        <div class="relative z-10 flex items-center justify-between gap-3 sm:gap-5 px-4 sm:px-5 py-3 sm:py-0 sm:h-[96px]">
+          <!-- Zone 1: Crisp Copy -->
+          <div class="flex-1 min-w-0">
+            <p class={`ed-ad-eyebrow ${accentClass} flex items-center gap-1.5 pr-12 sm:pr-0`}>
+              <span class={`ed-live-dot ${dotClass}`} aria-hidden="true"></span>
+              <span class="truncate">{ad.eyebrow}</span>
+            </p>
+            <p class="ed-ad-title text-[14px] sm:text-[16.5px] leading-snug truncate">
+              {ad.headline}
+            </p>
+            <p class="ed-ad-sub text-[11px] sm:text-xs truncate mt-0.5">
+              {ad.subline}
+            </p>
+          </div>
+
+          <!-- Zone 2: Live Animated Equity Chart + Telemetry Stage -->
+          {ad.showChart ? (
+            <div class="ed-motion-stage ed-motion-stage-gold hidden md:flex items-center gap-2.5 w-[275px] lg:w-[305px] h-[74px] px-2.5 shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 116 52" class="w-[104px] h-[48px] shrink-0 overflow-visible" fill="none">
+                <defs>
+                  <linearGradient id="topGoldArea" x1="0" y1="0" x2="0" y2="52" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34" />
+                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <line x1="0" y1="16" x2="116" y2="16" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="2 3" />
+                <line x1="0" y1="36" x2="116" y2="36" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="2 3" />
+                <path d="M2 44 L22 39 L38 42 L56 26 L76 30 L94 15 L112 7 L112 50 L2 50 Z" fill="url(#topGoldArea)" />
+                <path
+                  class="ed-chart-path"
+                  d="M2 44 L22 39 L38 42 L56 26 L76 30 L94 15 L112 7"
+                  stroke="#fbbf24"
+                  stroke-width="2.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle class="ed-chart-beacon" cx="112" cy="7" r="3.2" fill="#fbbf24" />
+              </svg>
+
+              <div class="flex-1 min-w-0 h-[56px] overflow-hidden relative">
+                <div class="ed-marquee-track">
+                  {tickerDoubled.map((row) => (
+                    <div class="ed-ticker-row ed-ticker-compact">
+                      <span class="ed-ticker-name">{row.name}</span>
+                      <span class={`ed-ticker-tag ed-tone-${row.tone}`}>{row.tag}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div class="ed-motion-stage hidden md:block w-[255px] lg:w-[285px] h-[74px] shrink-0" aria-hidden="true">
+              <div class="ed-marquee-track">
+                {tickerDoubled.map((row) => (
+                  <div class="ed-ticker-row">
+                    <span class={`ed-ticker-code ed-tone-${row.tone}`}>{row.code}</span>
+                    <span class="ed-ticker-name">{row.name}</span>
+                    <span class="ed-ticker-meta">
+                      <span class={`ed-ticker-tag ed-tone-${row.tone}`}>{row.tag}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <!-- Zone 3: Shimmer CTA Button -->
+          <div class="shrink-0 pr-8 sm:pr-10">
+            <span class={`ed-ad-cta ${ctaVariantClass} relative overflow-hidden inline-flex items-center gap-1.5 whitespace-nowrap text-xs sm:text-[13px] px-3.5 sm:px-4 py-2 rounded-lg`}>
+              <span class="ed-cta-sheen" aria-hidden="true"></span>
+              <span class="relative z-10">{ad.cta}</span>
+              <span class="relative z-10 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">{ad.external ? '↗' : '→'}</span>
+            </span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </aside>
+) : placement === 'home-mid-strip' ? (
+  <aside
+    data-ad-slot="home-mid-strip"
+    data-ad-campaign={ad.id}
+    data-in-view="true"
+    aria-label={isEn ? 'Sponsored promotion' : 'Quảng cáo tài trợ'}
+    class="max-w-7xl mx-auto px-4 sm:px-6 my-5"
+  >
+    <a
+      href={ad.href}
+      {...linkProps}
+      class={`ed-ad-unit ed-ad-strip ${unitVariantClass} group block max-w-[1200px] mx-auto relative overflow-hidden`}
+    >
+      <div class="ed-ambient-orb" aria-hidden="true"></div>
+      <div class="ed-scanline-top" aria-hidden="true"></div>
+      <span class="ed-ad-badge" aria-label={isEn ? 'Advertisement' : 'Quảng cáo'}>Ad</span>
+
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 px-4 sm:px-6 py-4 sm:py-0 sm:h-[94px]">
+        <div class="flex-1 min-w-0">
+          <p class={`ed-ad-eyebrow ${accentClass} flex items-center gap-1.5 pr-12 sm:pr-0`}>
+            <span class={`ed-live-dot ${dotClass}`} aria-hidden="true"></span>
+            <span class="truncate">{ad.eyebrow}</span>
+          </p>
+          <p class="ed-ad-title text-[15px] sm:text-[17.5px] leading-snug sm:truncate">
+            {ad.headline}
+          </p>
+          <p class="ed-ad-sub text-xs truncate mt-0.5">
+            {ad.subline}
+          </p>
+        </div>
+
+        <div class="ed-motion-stage hidden lg:block w-[315px] h-[72px] shrink-0" aria-hidden="true">
+          <div class="ed-marquee-track ed-marquee-slow">
+            {tickerDoubled.map((row) => (
+              <div class="ed-ticker-row">
+                <span class={`ed-ticker-code ed-tone-${row.tone}`}>{row.code}</span>
+                <span class="ed-ticker-name">{row.name}</span>
+                <span class="ed-ticker-meta">
+                  <span class={`ed-ticker-tag ed-tone-${row.tone}`}>{row.tag}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="shrink-0 sm:pr-10">
+          <span class={`ed-ad-cta ${ctaVariantClass} relative overflow-hidden inline-flex items-center gap-1.5 whitespace-nowrap text-xs sm:text-[13px] px-4 py-2 rounded-lg`}>
+            <span class="ed-cta-sheen" aria-hidden="true"></span>
+            <span class="relative z-10">{ad.cta}</span>
+            <span class="relative z-10 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">{ad.external ? '↗' : '→'}</span>
+          </span>
+        </div>
+      </div>
+    </a>
+  </aside>
+) : placement === 'partner-cross-promo' ? (
+  <aside
+    data-ad-slot="partner-cross-promo"
+    data-ad-campaign={ad.id}
+    data-in-view="true"
+    aria-label={isEn ? 'Partner network promotion' : 'Quảng cáo đối tác hệ sinh thái'}
+    class="max-w-7xl mx-auto px-4 sm:px-6 my-6"
+  >
+    <a
+      href={ad.href}
+      {...linkProps}
+      class="ed-ad-unit ed-ad-unit-emerald ed-ad-partner group block max-w-[1200px] mx-auto relative overflow-hidden"
+    >
+      <div class="ed-ambient-orb" aria-hidden="true"></div>
+      <div class="ed-scanline-top" aria-hidden="true"></div>
+      <span class="ed-ad-badge ed-ad-badge-emerald" aria-label={isEn ? 'Partner Advertisement' : 'Quảng cáo đối tác'}>Ad · Partner</span>
+
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5 px-4 sm:px-6 py-4 sm:py-0 sm:h-[104px]">
+        <div class="flex-1 min-w-0">
+          <p class="ed-ad-eyebrow ed-ad-eyebrow-emerald flex items-center gap-1.5 pr-24 sm:pr-0">
+            <span class="ed-live-dot ed-dot-emerald" aria-hidden="true"></span>
+            <span class="truncate">{ad.eyebrow}</span>
+          </p>
+          <p class="ed-ad-title text-[15px] sm:text-[18px] leading-snug sm:truncate">
+            {ad.headline}
+          </p>
+          <p class="ed-ad-sub text-xs sm:truncate mt-0.5">
+            {ad.subline}
+          </p>
+        </div>
+
+        <div class="ed-motion-stage hidden lg:block w-[310px] h-[74px] shrink-0" aria-hidden="true">
+          <div class="ed-marquee-track ed-marquee-slow">
+            {tickerDoubled.map((row) => (
+              <div class="ed-ticker-row">
+                <span class={`ed-ticker-code ed-tone-${row.tone}`}>{row.code}</span>
+                <span class="ed-ticker-name">{row.name}</span>
+                <span class="ed-ticker-meta">
+                  <span class={`ed-ticker-tag ed-tone-${row.tone}`}>{row.tag}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="shrink-0 sm:pr-20">
+          <span class="ed-ad-cta ed-ad-cta-emerald relative overflow-hidden inline-flex items-center gap-1.5 whitespace-nowrap text-xs sm:text-[13px] px-4 py-2.5 rounded-lg">
+            <span class="ed-cta-sheen" aria-hidden="true"></span>
+            <span class="relative z-10">{ad.cta}</span>
+            <span class="relative z-10 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">↗</span>
+          </span>
+        </div>
+      </div>
+    </a>
+  </aside>
+) : placement === 'article-mid' ? (
+  <aside
+    data-ad-slot="article-mid"
+    data-ad-campaign={ad.id}
+    data-in-view="true"
+    aria-label={isEn ? 'Sponsored promotion' : 'Quảng cáo tài trợ'}
+    class="max-w-[728px] mx-auto my-8"
+  >
+    <a
+      href={ad.href}
+      {...linkProps}
+      class={`ed-ad-unit ed-ad-leaderboard ${unitVariantClass} group block relative overflow-hidden`}
+    >
+      <div class={`ed-ambient-orb ${ad.accent === 'gold' ? 'ed-ambient-orb-gold' : ''}`} aria-hidden="true"></div>
+      <div class={`ed-scanline-top ${ad.accent === 'gold' ? 'ed-scanline-gold' : ''}`} aria-hidden="true"></div>
+      <span class={`ed-ad-badge ${ad.accent === 'gold' ? 'ed-ad-badge-gold' : ''}`} aria-label={isEn ? 'Advertisement' : 'Quảng cáo'}>Ad</span>
+
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-4 sm:py-0 sm:min-h-[96px]">
+        <div class="flex-1 min-w-0 py-1.5">
+          <p class={`ed-ad-eyebrow ${accentClass} flex items-center gap-1.5 pr-12 sm:pr-0`}>
+            <span class={`ed-live-dot ${dotClass}`} aria-hidden="true"></span>
+            <span class="truncate">{ad.eyebrow}</span>
+          </p>
+          <p class="ed-ad-title text-[14px] sm:text-[15.5px] leading-snug">
+            {ad.headline}
+          </p>
+          <p class="ed-ad-sub text-[11px] sm:text-xs leading-snug mt-0.5">
+            {ad.subline}
+          </p>
+        </div>
+
+        <div class="ed-motion-stage hidden md:block w-[205px] h-[72px] shrink-0" aria-hidden="true">
+          <div class="ed-marquee-track">
+            {tickerDoubled.map((row) => (
+              <div class="ed-ticker-row ed-ticker-compact">
+                <span class="ed-ticker-name">{row.name}</span>
+                <span class={`ed-ticker-tag ed-tone-${row.tone}`}>{row.tag}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="shrink-0 sm:pr-9">
+          <span class={`ed-ad-cta ${ctaVariantClass} relative overflow-hidden inline-flex items-center gap-1.5 whitespace-nowrap text-xs px-3.5 py-2 rounded-lg`}>
+            <span class="ed-cta-sheen" aria-hidden="true"></span>
+            <span class="relative z-10">{ad.cta}</span>
+            <span class="relative z-10 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">{ad.external ? '↗' : '→'}</span>
+          </span>
+        </div>
+      </div>
+    </a>
+  </aside>
+) : (
+  <aside
+    data-ad-slot="sidebar-mrec"
+    data-ad-campaign={ad.id}
+    data-in-view="true"
+    aria-label={isEn ? 'Sponsored promotion' : 'Quảng cáo tài trợ'}
+    class={sticky ? 'lg:sticky lg:top-24' : ''}
+  >
+    <a
+      href={ad.href}
+      {...linkProps}
+      class={`ed-ad-unit ed-ad-mrec ${unitVariantClass} group grid grid-cols-12 relative overflow-hidden min-h-[250px]`}
+    >
+      <div class={`ed-ambient-orb ${ad.accent === 'gold' ? 'ed-ambient-orb-gold' : ''}`} aria-hidden="true"></div>
+      <div class={`ed-scanline-top ${ad.accent === 'gold' ? 'ed-scanline-gold' : ''}`} aria-hidden="true"></div>
+      <span class={`ed-ad-badge ${ad.accent === 'gold' ? 'ed-ad-badge-gold' : ''}`} aria-label={isEn ? 'Advertisement' : 'Quảng cáo'}>Ad</span>
+
+      <div class="col-span-7 p-5 flex flex-col justify-between relative z-10">
+        <div>
+          <p class={`ed-ad-eyebrow ${accentClass} flex items-center gap-1.5`}>
+            <span class={`ed-live-dot ${dotClass}`} aria-hidden="true"></span>
+            <span>{ad.eyebrow}</span>
+          </p>
+          <p class="ed-ad-title text-[19px] sm:text-[21px] leading-[1.15] tracking-tight mt-1.5">
+            {ad.headline}
+          </p>
+          <p class="ed-ad-sub text-[11.5px] leading-snug mt-2">
+            {ad.subline}
+          </p>
+        </div>
+
+        <div class="pt-4">
+          <span class={`ed-ad-cta ${ctaVariantClass} relative overflow-hidden inline-flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-lg whitespace-nowrap`}>
+            <span class="ed-cta-sheen" aria-hidden="true"></span>
+            <span class="relative z-10">{ad.cta}</span>
+            <span class="relative z-10 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">{ad.external ? '↗' : '→'}</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="col-span-5 relative overflow-hidden bg-[#090d16] min-h-[250px] h-full flex items-center justify-center p-2.5" aria-hidden="true">
+        <div class="ed-cover-float relative w-full h-[216px] rounded-lg overflow-hidden border border-amber-400/25 shadow-2xl">
+          <img
+            src={ad.image}
+            alt=""
+            width="640"
+            height="640"
+            loading="lazy"
+            decoding="async"
+            class="w-full h-full object-cover object-center group-hover:scale-[1.04] transition-transform duration-300"
+          />
+          <div class="ed-cover-glint"></div>
+        </div>
+        <div
+          class="absolute inset-0 pointer-events-none"
+          style="background: linear-gradient(90deg, #0d1117 0%, rgba(13,17,23,0.16) 24%, rgba(13,17,23,0) 58%);"
+        ></div>
+      </div>
+    </a>
+  </aside>
+)}
+
+<script is:inline>
+  if (typeof window !== 'undefined' && !window.__edAdMotionInit) {
+    window.__edAdMotionInit = true;
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            entry.target.setAttribute('data-in-view', entry.isIntersecting ? 'true' : 'false');
+          }
+        },
+        { rootMargin: '80px 0px' }
+      );
+      const bindAds = () => {
+        document.querySelectorAll('[data-ad-slot]').forEach((el) => obs.observe(el));
+      };
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindAds, { once: true });
+      } else {
+        bindAds();
+      }
+    }
+  }
+</script>

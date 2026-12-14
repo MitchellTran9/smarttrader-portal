@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import ArticleCroTrading from '../../components/ArticleCroTrading.astro';
 import TradingTerminalSidebar from '../../components/TradingTerminalSidebar.astro';
+import AdSlot from '../../components/AdSlot.astro';
 import {
   getPublishedArticles,
   getArticleBySlug,
@@ -39,15 +40,25 @@ export async function getStaticPaths() {
       .sort((x, y) => y.score - x.score || x.idx - y.idx)
       .slice(0, 3)
       .map((x) => x.a);
+    const latestArticles = unique
+      .filter((a) => a.slug !== art.slug)
+      .slice(0, 4)
+      .map((a) => ({
+        slug: a.slug,
+        title: a.title,
+        date: a.date,
+        featuredImage: a.featuredImage,
+        category: a.category,
+      }));
     return {
       params: { slug: art.slug },
-      props: { articleSummary: art, relatedArticles: related }
+      props: { articleSummary: art, relatedArticles: related, latestArticles }
     };
   });
 }
 
 const { slug } = Astro.params;
-const { articleSummary, relatedArticles = [] } = Astro.props;
+const { articleSummary, relatedArticles = [], latestArticles = [] } = Astro.props;
 const article = await getArticleBySlug(slug, articleSummary, 'EN');
 
 if (!article) {
@@ -217,7 +228,7 @@ const articleJsonLd = [
 
         {afterBlocks.length > 0 && (
           <>
-            <ArticleCroTrading lang="en" position="mid" title={article.title} category={article.category} />
+            <AdSlot placement="article-mid" lang="en" contextText={`${article.title} ${article.category}`} />
             <div class="prose prose-invert max-w-none text-slate-300 text-base leading-relaxed">
               {afterBlocks.map((block) => (
                 <Fragment set:html={renderBlockToHtml(block, { lang: 'EN' })} />
@@ -308,7 +319,7 @@ const articleJsonLd = [
       </article>
 
       <!-- RIGHT CONVERSION SIDEBAR (PURE TRADING) -->
-      <TradingTerminalSidebar lang="en" />
+      <TradingTerminalSidebar lang="en" mode="article" latestArticles={latestArticles} />
     </div>
   </div>
 </Layout>

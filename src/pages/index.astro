@@ -1,7 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import TradingTerminalSidebar from '../components/TradingTerminalSidebar.astro';
+import AdSlot from '../components/AdSlot.astro';
 import { getPublishedArticles, getCategoryUrl, getCategoryLabel } from '../lib/notion.js';
+import { getSponsoredSpotlightItems } from '../data/adInventory.js';
+
+const sponsoredItems = getSponsoredSpotlightItems('en');
 
 const allArticles = await getPublishedArticles(null, 'EN');
 const heroArticle = allArticles[0] || null;
@@ -174,7 +178,7 @@ const homeJsonLd = [
       </div>
 
       <!-- RIGHT COLUMN: CONVERSION SIDEBAR (PURE TRADING — NO MMO ADS) -->
-      <TradingTerminalSidebar lang="en" />
+      <TradingTerminalSidebar lang="en" mode="home" />
     </div>
   </section>
 
@@ -224,6 +228,9 @@ const homeJsonLd = [
     </div>
   </section>
 
+  <!-- BETWEEN-SECTION HORIZONTAL AD STRIP (1200x94) -->
+  <AdSlot placement="home-mid-strip" lang="en" campaignId="home-mid-signals" />
+
   <!-- SECTION 3: CRYPTO & GOLD ANALYSIS + BOT EA CTA -->
   <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 border-t border-slate-800/80">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -236,7 +243,7 @@ const homeJsonLd = [
       </a>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
       {analysisArticles.map((art) => (
         <article class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-amber-500/40 transition-all flex flex-col justify-between group">
           <div>
@@ -268,23 +275,63 @@ const homeJsonLd = [
         </article>
       ))}
     </div>
+  </section>
 
-    <!-- Bottom Conversion Strip -->
-    <div class="banner-card-lead p-6 sm:p-8 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-6">
-      <div>
-        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">AUDIT &amp; AUTOMATED EXECUTION</span>
-        <h3 class="banner-title text-xl font-extrabold mt-1">Deploy Automated Gold EA or Follow Real-Time SMC Signals</h3>
-        <p class="banner-desc text-xs sm:text-sm mt-1">
-          Verify live equity history on Myfxbook (ID 12317041: Gain ~+24.5%, Max DD 5.63%) or test for 7 days on MT5.
-        </p>
+  <!-- RECIPROCAL PARTNER NETWORK ANIMATED BANNER (AIMARKET.WIN) -->
+  <AdSlot placement="partner-cross-promo" lang="en" campaignId="partner-aimarket" />
+
+  <!-- NATIVE SPONSORED SPOTLIGHT BAND (BITCOIN.COM STYLE) -->
+  <section class="ed-sponsored-band py-10 mt-2" aria-label="Featured trading systems and partner exchanges">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+            Trading Systems &amp; Partner Desks
+          </h2>
+          <span class="ed-sponsored-pill px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider">
+            Sponsored
+          </span>
+        </div>
+        <a href="/automated-bot-trading/" class="text-xs font-bold text-amber-400 hover:underline">
+          Inspect Myfxbook #12317041 →
+        </a>
       </div>
-      <div class="flex flex-wrap gap-3 shrink-0">
-        <a href="/automated-bot-trading/" class="banner-cta-primary-cyan px-6 py-3 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all">
-          Explore BOT EA MT5
-        </a>
-        <a href="/vip-trading-signals/" class="banner-cta-primary-amber px-6 py-3 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all">
-          Live VIP Signals
-        </a>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {sponsoredItems.map((item) => (
+          <a
+            href={item.href}
+            {...(item.external ? { target: '_blank', rel: item.sponsored ? 'noopener noreferrer sponsored' : 'noopener noreferrer' } : {})}
+            class="ed-sponsored-card p-4 flex flex-col justify-between group"
+          >
+            <div>
+              <div class="overflow-hidden rounded-xl aspect-video bg-[#0d1117] mb-3.5 border border-slate-800/80 relative">
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  width="960"
+                  height="420"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                />
+                <span class="ed-ad-badge ed-ad-badge-gold">{item.tag}</span>
+              </div>
+              <span class="text-[11px] font-mono font-semibold text-amber-400">
+                {item.sponsor}
+              </span>
+              <h3 class="text-sm sm:text-[15px] font-extrabold text-white group-hover:text-amber-400 transition-colors leading-snug mt-1 mb-2">
+                {item.title}
+              </h3>
+              <p class="text-xs text-slate-400 leading-relaxed mb-3 line-clamp-2">
+                {item.summary}
+              </p>
+            </div>
+            <span class="pt-2.5 border-t terminal-divider text-xs font-bold text-amber-400 group-hover:underline">
+              {item.cta}
+            </span>
+          </a>
+        ))}
       </div>
     </div>
   </section>

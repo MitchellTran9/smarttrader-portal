@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import AdSlot from '../components/AdSlot.astro';
 
 interface Props {
   title?: string;
@@ -11,6 +12,8 @@ interface Props {
   emitHreflang?: boolean;
   ogType?: string;
   noindex?: boolean;
+  hideTopAd?: boolean;
+  topAdCampaign?: string;
   jsonLd?: Record<string, any> | Record<string, any>[];
 }
 
@@ -24,6 +27,8 @@ const {
   emitHreflang,
   ogType = 'website',
   noindex = false,
+  hideTopAd = false,
+  topAdCampaign,
   jsonLd
 } = Astro.props;
 
@@ -173,6 +178,8 @@ const navItems = isVi
     >
       {isVi ? 'Chuyển tới nội dung chính' : 'Skip to main content'}
     </a>
+
+    {!hideTopAd && <AdSlot placement="top-billboard" lang={lang} campaignId={topAdCampaign} />}
 
     <!-- Substack-Style Header (Mobile-Safe <= 390px) -->
     <header class="border-b border-slate-800/80 bg-[#0b0f17]/95 backdrop-blur-md sticky top-0 z-50 w-full">
