@@ -4,7 +4,7 @@
  * Conversion endpoints (100% Trading & Quantitative Finance — YMYL Compliant):
  * - 1-on-1 Trial & MT5 EA Desk: https://t.me/willrichus
  * - Live SMC Signals & Community: https://t.me/channelmcg
- * - Verified Track Record (Real MT5): https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041
+ * - Verified Track Record (Real MT5): https://www.myfxbook.com/members/MCGCHANNEL/nopainnogain/12367128/Ik7eswtbZxtfyb3I3XkG
  * - PU Prime Partner Account: https://puprime.org/forex-trading-account/?affid=27133479
  * - PU Prime 1-Click Copytrade: https://puprime.onelink.me/...
  * - Binance Crypto Account: https://www.binance.com/register?ref=I2YXFQRI
@@ -13,7 +13,7 @@
 
 export const SUPPORT_DESK_URL = 'https://t.me/willrichus';
 export const CHANNEL_TG_URL = 'https://t.me/channelmcg';
-export const MYFXBOOK_URL = 'https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041';
+export const MYFXBOOK_URL = 'https://www.myfxbook.com/members/MCGCHANNEL/nopainnogain/12367128/Ik7eswtbZxtfyb3I3XkG';
 export const PUPRIME_REGISTER_URL = 'https://puprime.org/forex-trading-account/?affid=27133479';
 export const PUPRIME_COPYTRADE_URL =
   'https://puprime.onelink.me/O5Jx?af_xp=referral&pid=SHARE&deep_link_value=code-LPDT7V%7Cplatform-copytrading&deep_link_sub1=spid-1519221&af_dp=com.pubusiness.pu%3A%2F%2F&af_force_deeplink=true&campaignCode=liyldrYgYaRUO788T100Vw==';
@@ -21,7 +21,7 @@ export const BINANCE_REF_URL = 'https://www.binance.com/register?ref=I2YXFQRI';
 
 export const AD_TICKER_PRESETS = {
   bot: [
-    { code: 'EA', name: 'Myfxbook #12317041', old: 'REAL', tag: '+24.5%*', tone: 'emerald' },
+    { code: 'EA', name: 'Myfxbook #12367128', old: 'REAL', tag: '+24.5%*', tone: 'emerald' },
     { code: 'DD', name: 'Recorded Max Drawdown', old: 'CAP', tag: '5.63%', tone: 'gold' },
     { code: 'SL', name: 'Hard Stop-Loss Per Order', old: 'RISK', tag: 'NO GRID', tone: 'cyan' },
     { code: 'IB', name: 'PU Prime MT5 / Copytrade', old: 'FEE', tag: '$0 IB', tone: 'gold' },
@@ -56,13 +56,13 @@ export const AD_CAMPAIGNS = {
     motionPreset: 'bot',
     showChart: true,
     vi: {
-      eyebrow: 'MYFXBOOK #12317041 · REAL MT5',
+      eyebrow: 'MYFXBOOK #12367128 · REAL MT5',
       headline: 'Bot EA Vàng MT5 · Max DD 5.63%*',
       subline: 'Cắt lỗ cứng từng lệnh · Không Martingale · Nhận 1 tuần chạy thử qua @willrichus',
       cta: 'Nhận thử 7 ngày',
     },
     en: {
-      eyebrow: 'MYFXBOOK #12317041 · REAL MT5',
+      eyebrow: 'MYFXBOOK #12367128 · REAL MT5',
       headline: 'Gold MT5 EA · 5.63% Max DD*',
       subline: 'Hard SL per order · Zero martingale · Request 7-day supervised trial via @willrichus',
       cta: '7-Day Trial',
@@ -147,13 +147,13 @@ export const AD_CAMPAIGNS = {
     motionPreset: 'bot',
     showChart: true,
     vi: {
-      eyebrow: 'NO PAIN NO GAIN EA · MYFXBOOK #12317041',
+      eyebrow: 'NO PAIN NO GAIN EA · MYFXBOOK #12367128',
       headline: 'Chạy Thử 7 Ngày Bot EA Vàng MT5 — Hard SL, DD 5.63%*',
       subline: 'Hiệu suất quá khứ không đảm bảo lợi nhuận tương lai · Hỗ trợ cài đặt 1-1 qua @willrichus',
       cta: 'Nhận thử 7 ngày',
     },
     en: {
-      eyebrow: 'NO PAIN NO GAIN EA · MYFXBOOK #12317041',
+      eyebrow: 'NO PAIN NO GAIN EA · MYFXBOOK #12367128',
       headline: '7-Day Gold MT5 EA Trial — Hard SL, 5.63% Max DD*',
       subline: 'Past Myfxbook telemetry does not guarantee future returns · 1-on-1 desk via @willrichus',
       cta: 'Request Trial',
@@ -216,13 +216,13 @@ export const AD_CAMPAIGNS = {
     motionPreset: 'bot',
     showChart: false,
     vi: {
-      eyebrow: 'MYFXBOOK #12317041',
+      eyebrow: 'MYFXBOOK #12367128',
       headline: 'Kiểm chứng thật trước khi chạy vốn.',
       subline: 'Max DD 5.63%* · Thử 7 ngày',
       cta: 'Nhận thử ngay',
     },
     en: {
-      eyebrow: 'MYFXBOOK #12317041',
+      eyebrow: 'MYFXBOOK #12367128',
       headline: 'Audit live data before scaling.',
       subline: '5.63% Max DD* · 7-day trial',
       cta: 'Request trial',
@@ -270,7 +270,7 @@ export function getSponsoredSpotlightItems(lang = 'vi') {
   const isEn = lang === 'en';
   return [
     {
-      sponsor: isEn ? 'Audited · Myfxbook #12317041' : 'Kiểm chứng · Myfxbook #12317041',
+      sponsor: isEn ? 'Audited · Myfxbook #12367128' : 'Kiểm chứng · Myfxbook #12367128',
       title: isEn
         ? 'No Pain No Gain MT5 EA & 1-Click PU Prime Copytrade'
         : 'Bot EA Vàng MT5 & Copytrade 1-Click Trên PU Prime',

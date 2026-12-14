@@ -474,10 +474,13 @@ export function estimateReadingTimeMinutes(blocks) {
   return Math.max(2, Math.round(words / 220));
 }
 
+const NEW_MYFXBOOK_URL = 'https://www.myfxbook.com/members/MCGCHANNEL/nopainnogain/12367128/Ik7eswtbZxtfyb3I3XkG';
+
 function sanitizeText(rawText) {
   if (!rawText) return '';
   return rawText
-    .replace(/12317050/g, '12317041')
+    .replace(/https?:\/\/(?:www\.)?myfxbook\.com\/portfolio\/no-pain-no-gain-1\/123170\d\d\/?/gi, NEW_MYFXBOOK_URL)
+    .replace(/12317050|12317041/g, '12367128')
     .replace(/https?:\/\/(?:www\.)?tintucnft\.com\/trading-signal-vip\/?/gi, 'https://smarttrader.vip/vi/trading-signal-vip/')
     .replace(/https?:\/\/(?:www\.)?tintucnft\.com\/bot-ea-trading\/?/gi, 'https://smarttrader.vip/vi/bot-ea-trading/')
     .replace(/\s*(?:và|&|and)\s*Tin Tức NFT\s*\((?:https?:\/\/)?tintucnft\.com\)/gi, '')
@@ -487,7 +490,11 @@ function sanitizeText(rawText) {
 
 function normalizeHref(rawHref, lang = 'EN') {
   if (!rawHref) return rawHref;
-  let href = rawHref.trim().replace(/12317050/g, '12317041');
+  let href = rawHref.trim();
+  if (/myfxbook\.com\/(?:portfolio\/no-pain-no-gain-1\/)?.*(?:12317041|12317050)/i.test(href)) {
+    return NEW_MYFXBOOK_URL;
+  }
+  href = href.replace(/12317050|12317041/g, '12367128');
   const isEn = (lang || 'EN').toUpperCase() !== 'VI';
 
   if (/^https?:\/\/t\.me\/willrich\/?$/i.test(href)) {

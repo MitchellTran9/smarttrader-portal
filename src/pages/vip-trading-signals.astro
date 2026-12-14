@@ -103,7 +103,7 @@ const signalJsonLd = [
               <i class="fa-solid fa-shield-halved text-emerald-400"></i>
             </div>
             <div class="text-3xl sm:text-4xl font-extrabold text-emerald-400 mono">5.63%</div>
-            <div class="text-[11px] text-slate-400 mt-1">Live MT5 Myfxbook #12317041 benchmark</div>
+            <div class="text-[11px] text-slate-400 mt-1">Live MT5 Myfxbook #12367128 benchmark</div>
           </div>
 
           <div class="glass-card p-5 rounded-2xl relative overflow-hidden">
@@ -210,8 +210,8 @@ const signalJsonLd = [
 
             <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs text-slate-400">
               <span>Live Broker Pricing:</span>
-              <a href="https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041" target="_blank" rel="noopener noreferrer" class="text-gold-400 font-bold hover:underline">
-                Verify Account #12317041 →
+              <a href="https://www.myfxbook.com/members/MCGCHANNEL/nopainnogain/12367128/Ik7eswtbZxtfyb3I3XkG" target="_blank" rel="noopener noreferrer" class="text-gold-400 font-bold hover:underline">
+                Verify Account #12367128 →
               </a>
             </div>
           </div>
@@ -494,7 +494,7 @@ const signalJsonLd = [
             ⚠️ YMYL Financial Risk &amp; Partner IB Disclosure
           </p>
           <p>
-            Signals and order-flow commentary are authored by <a href="/about/#author" class="text-emerald-400 hover:underline font-semibold">Mitch Capital Global (MCGCHANNEL)</a> — operator of the verified MT5 real account on <a href="https://www.myfxbook.com/portfolio/no-pain-no-gain-1/12317041" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:underline font-semibold">Myfxbook ID 12317041</a>. All trade setups are analytical reference only, not investment advice. Links to Bybit, WEEX, and PU Prime are partner IB/affiliate referrals. Read full <a href="/disclaimer/" class="text-amber-400 hover:underline font-semibold">Financial Disclaimer</a>.
+            Signals and order-flow commentary are authored by <a href="/about/#author" class="text-emerald-400 hover:underline font-semibold">Mitch Capital Global (MCGCHANNEL)</a> — operator of the verified MT5 real account on <a href="https://www.myfxbook.com/members/MCGCHANNEL/nopainnogain/12367128/Ik7eswtbZxtfyb3I3XkG" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:underline font-semibold">Myfxbook ID 12367128</a>. All trade setups are analytical reference only, not investment advice. Links to Bybit, WEEX, and PU Prime are partner IB/affiliate referrals. Read full <a href="/disclaimer/" class="text-amber-400 hover:underline font-semibold">Financial Disclaimer</a>.
           </p>
         </div>
       </div>
@@ -553,7 +553,7 @@ const signalJsonLd = [
 
     async function fetchLiveSignals() {
       try {
-        const res = await fetch('https://signal.smarttrader.vip/api/signals');
+        const res = await fetch('https://signal.smarttrader.vip/api/signals?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
         const goldContainer = document.getElementById('mt5GoldContainer');
