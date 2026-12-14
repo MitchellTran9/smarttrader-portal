@@ -713,6 +713,15 @@ html:not(.dark) .ed-ad-well {
   border-bottom: 1px solid #e2e8f0 !important;
 }
 
+.tv-ticker-bar {
+  background-color: #070a10;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+html:not(.dark) .tv-ticker-bar {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
 .ed-ad-well-label {
   display: inline-block;
   font-size: 9px;

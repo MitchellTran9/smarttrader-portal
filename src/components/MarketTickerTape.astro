@@ -1,0 +1,81 @@
+---
+interface Props {
+  lang?: 'en' | 'vi';
+}
+
+const { lang = 'en' } = Astro.props;
+const isVi = lang === 'vi';
+
+const symbols = isVi
+  ? [
+      { proName: 'FOREXCOM:XAUUSD', title: 'Vàng (XAU/USD)' },
+      { proName: 'BINANCE:BTCUSDT', title: 'Bitcoin (BTC)' },
+      { proName: 'BINANCE:ETHUSDT', title: 'Ethereum (ETH)' },
+      { proName: 'CAPITALCOM:DXY', title: 'Dollar Index (DXY)' },
+      { proName: 'BINANCE:SOLUSDT', title: 'Solana (SOL)' },
+      { proName: 'FX:EURUSD', title: 'EUR/USD' },
+      { proName: 'TVC:US10Y', title: 'Lãi Suất Mỹ 10Y' },
+    ]
+  : [
+      { proName: 'FOREXCOM:XAUUSD', title: 'Gold (XAU/USD)' },
+      { proName: 'BINANCE:BTCUSDT', title: 'Bitcoin (BTC)' },
+      { proName: 'BINANCE:ETHUSDT', title: 'Ethereum (ETH)' },
+      { proName: 'CAPITALCOM:DXY', title: 'Dollar Index (DXY)' },
+      { proName: 'BINANCE:SOLUSDT', title: 'Solana (SOL)' },
+      { proName: 'FX:EURUSD', title: 'EUR/USD' },
+      { proName: 'TVC:US10Y', title: 'US 10Y Yield' },
+    ];
+
+const tvConfig = {
+  symbols,
+  showSymbolLogo: true,
+  isTransparent: true,
+  displayMode: 'adaptive',
+  locale: isVi ? 'vi_VN' : 'en',
+};
+---
+
+<div
+  id="marketTickerTapeBar"
+  class="tv-ticker-bar w-full overflow-hidden min-h-[46px]"
+  aria-label={isVi ? 'Bảng giá tài sản trực tiếp' : 'Live market asset ticker tape'}
+>
+  <div id="tvTickerMount" class="tradingview-widget-container w-full min-h-[46px]"></div>
+</div>
+
+<script is:inline define:vars={{ tvConfig }}>
+  (function () {
+    let lastTheme = null;
+
+    function mountTradingViewTicker() {
+      const mount = document.getElementById('tvTickerMount');
+      if (!mount) return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const nextTheme = isDark ? 'dark' : 'light';
+      if (lastTheme === nextTheme && mount.childNodes.length > 0) return;
+      lastTheme = nextTheme;
+
+      mount.innerHTML = '';
+      const widgetEl = document.createElement('div');
+      widgetEl.className = 'tradingview-widget-container__widget';
+      mount.appendChild(widgetEl);
+
+      const script = document.createElement('script');
+      script.type = 'text/javascript';
+      script.async = true;
+      script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
+      script.text = JSON.stringify(
+        Object.assign({}, tvConfig, { colorTheme: nextTheme })
+      );
+      mount.appendChild(script);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', mountTradingViewTicker);
+    } else {
+      mountTradingViewTicker();
+    }
+
+    window.addEventListener('smarttrader:themechange', mountTradingViewTicker);
+  })();
+</script>

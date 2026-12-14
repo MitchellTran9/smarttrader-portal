@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import AdSlot from '../components/AdSlot.astro';
+import MarketTickerTape from '../components/MarketTickerTape.astro';
 
 interface Props {
   title?: string;
@@ -313,6 +314,9 @@ const navItems = isVi
       </div>
     </header>
 
+    <!-- Live Market Asset Ticker Tape (TradingView Official) -->
+    <MarketTickerTape lang={lang} />
+
     <!-- Main Content Slot -->
     <main id="main-content" class="flex-grow">
       <slot />
@@ -442,6 +446,7 @@ const navItems = isVi
           localStorage.setItem('theme', 'dark');
         }
         syncThemeUI();
+        window.dispatchEvent(new CustomEvent('smarttrader:themechange'));
       }
 
       document.addEventListener('DOMContentLoaded', () => {
