@@ -540,7 +540,13 @@ function normalizeHref(rawHref, lang = 'EN') {
     if (pLow === '/crypto-gold-analysis') {
       return isEn ? '/crypto-gold-analysis/' : '/vi/phan-tich-crypto-va-gold/';
     }
-    if (pLow === '/financial-news' || pLow === '/vi/tin-tuc-thi-truong-tai-chinh') {
+    if (
+      pLow === '/financial-news' ||
+      pLow === '/vi/tin-tuc-thi-truong-tai-chinh' ||
+      pLow === '/vi/tin-tuc-thi-trong-tai-chinh' ||
+      pLow === '/vi/tin-tuc-thi-trinh-tai-chinh' ||
+      pLow === '/vi/tin-tuc-thị-trường-tài-chính'
+    ) {
       return isEn ? '/financial-news/' : '/vi/tin-tuc-thi-truong-tai-chinh/';
     }
     if (pLow === '/cong-cu-tinh-lot-quan-tri-rui-ro' || pLow === '/vi/cong-cu-tinh-lot-quan-tri-rui-ro' || pLow === '/position-size-drawdown-calculator') {

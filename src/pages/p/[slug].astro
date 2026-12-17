@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import ArticleCroTrading from '../../components/ArticleCroTrading.astro';
 import TradingTerminalSidebar from '../../components/TradingTerminalSidebar.astro';
 import AdSlot from '../../components/AdSlot.astro';
+import { QUARANTINED_SLUGS } from '../../lib/quarantine.js';
 import {
   getPublishedArticles,
   getArticleBySlug,
@@ -29,7 +30,7 @@ export async function getStaticPaths() {
   return unique.map((art) => {
     const artTokens = tokensOf(art);
     const related = unique
-      .filter((a) => a.slug !== art.slug)
+      .filter((a) => a.slug !== art.slug && !QUARANTINED_SLUGS.has(a.slug))
       .map((a, idx) => {
         const candTokens = tokensOf(a);
         let shared = 0;
@@ -41,7 +42,7 @@ export async function getStaticPaths() {
       .slice(0, 3)
       .map((x) => x.a);
     const latestArticles = unique
-      .filter((a) => a.slug !== art.slug)
+      .filter((a) => a.slug !== art.slug && !QUARANTINED_SLUGS.has(a.slug))
       .slice(0, 4)
       .map((a) => ({
         slug: a.slug,
@@ -69,10 +70,11 @@ const categoryUrl = getCategoryUrl(article.category, 'EN');
 const categoryLabel = getCategoryLabel(article.category, 'EN');
 const readingMinutes = estimateReadingTimeMinutes(article.blocks);
 const { beforeBlocks, afterBlocks } = splitBlocksForMidCta(article.blocks);
+const isQuarantined = QUARANTINED_SLUGS.has(article.slug);
 const alternateUrl = article.alternateSlug
   ? `/vi/p/${article.alternateSlug}/`
   : getCategoryUrl(article.category, 'VI');
-const emitHreflang = Boolean(article.alternateSlug);
+const emitHreflang = Boolean(article.alternateSlug) && !isQuarantined && !QUARANTINED_SLUGS.has(article.alternateSlug);
 
 function buildSeoTitle(rawTitle: string, customSeoTitle: string) {
   const suffix = ' | Smart Trader VIP';
@@ -146,12 +148,13 @@ const articleJsonLd = [
   lang="en"
   alternateUrl={alternateUrl}
   emitHreflang={emitHreflang}
+  noindex={isQuarantined}
   ogType="article"
   title={pageTitle}
   description={article.summary || article.title}
   image={article.featuredImage || '/banner.jpg'}
   activeNav={categoryLabel}
-  jsonLd={articleJsonLd}
+  jsonLd={isQuarantined ? [] : articleJsonLd}
 >
   <Fragment slot="head">
     <meta property="article:published_time" content={datePublishedIso} />
@@ -170,7 +173,8 @@ const articleJsonLd = [
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
       <!-- LEFT ARTICLE COLUMN -->
-      <article class="lg:col-span-8">
+      <div class="lg:col-span-8">
+        <article>
         <header class="mb-8 pb-8 border-b border-slate-800">
           <div class="inline-block px-3 py-1 rounded-full bg-amber-950/80 border border-amber-800/80 text-amber-400 text-xs font-bold uppercase tracking-wider mb-4">
             {categoryLabel}
@@ -236,6 +240,7 @@ const articleJsonLd = [
             </div>
           </>
         )}
+        </article>
 
         <ArticleCroTrading lang="en" position="end" title={article.title} category={article.category} />
 
@@ -316,7 +321,7 @@ const articleJsonLd = [
           <a href={categoryUrl} class="hover:text-amber-400 transition-colors">← Back to {categoryLabel}</a>
           <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="hover:text-amber-400 transition-colors">Back to top ↑</a>
         </div>
-      </article>
+      </div>
 
       <!-- RIGHT CONVERSION SIDEBAR (PURE TRADING) -->
       <TradingTerminalSidebar lang="en" mode="article" latestArticles={latestArticles} />
