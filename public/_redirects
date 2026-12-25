@@ -173,12 +173,12 @@
 /p/jensen-huang-nvidia-exit-anthropic-ipo-nov-2026/ https://aimarket.win/en/p/jensen-huang-nvidia-exit-anthropic-ipo-nov-2026/ 301
 /p/microsoft-google-gemini-4-neon-ai-market-19-11-2026 https://aimarket.win/en/p/microsoft-google-gemini-4-neon-ai-market-19-11-2026/ 301
 /p/microsoft-google-gemini-4-neon-ai-market-19-11-2026/ https://aimarket.win/en/p/microsoft-google-gemini-4-neon-ai-market-19-11-2026/ 301
-/p/configure-low-latency-windows-vps-sniper-bots-automation https://aimarket.win/en/p/configure-low-latency-windows-vps-sniper-bots-automation/ 301
-/p/configure-low-latency-windows-vps-sniper-bots-automation/ https://aimarket.win/en/p/configure-low-latency-windows-vps-sniper-bots-automation/ 301
-/p/generating-viral-animated-videos-runway-gen3-kling-ai https://aimarket.win/en/p/generating-viral-animated-videos-runway-gen3-kling-ai/ 301
-/p/generating-viral-animated-videos-runway-gen3-kling-ai/ https://aimarket.win/en/p/generating-viral-animated-videos-runway-gen3-kling-ai/ 301
-/p/static-ipv4-proxy-vps-automation-guide https://aimarket.win/en/p/static-ipv4-proxy-vps-automation-guide/ 301
-/p/static-ipv4-proxy-vps-automation-guide/ https://aimarket.win/en/p/static-ipv4-proxy-vps-automation-guide/ 301
+/p/configure-low-latency-windows-vps-sniper-bots-automation https://aimarket.win/en/p/isp-vs-datacenter-vs-residential-ipv4-proxy/ 301
+/p/configure-low-latency-windows-vps-sniper-bots-automation/ https://aimarket.win/en/p/isp-vs-datacenter-vs-residential-ipv4-proxy/ 301
+/p/generating-viral-animated-videos-runway-gen3-kling-ai https://aimarket.win/en/p/viral-animation-runway-gen3-kling-ai/ 301
+/p/generating-viral-animated-videos-runway-gen3-kling-ai/ https://aimarket.win/en/p/viral-animation-runway-gen3-kling-ai/ 301
+/p/static-ipv4-proxy-vps-automation-guide https://aimarket.win/en/p/gpm-login-proxyscrape-scaling-guide/ 301
+/p/static-ipv4-proxy-vps-automation-guide/ https://aimarket.win/en/p/gpm-login-proxyscrape-scaling-guide/ 301
 
 # === v2.1.0 Cleaned Duplicate / Rumor Redirects (Strict 1-Hop) ===
 /vi/p/ung-dung-mo-phong-monte-carlo-va /vi/p/ung-dung-mo-phong-monte-carlo-va-ty-le-sharpe/ 301
@@ -199,3 +199,23 @@
 /vi/p/bi-kip-so-huu-gmail-co-va-google-workspace-ban/ https://aimarket.win/p/bi-kip-so-huu-gmail-co-va-google-workspace-ban/ 301
 /p/scaling-email-infrastructure-aged-gmail https://aimarket.win/en/p/scaling-email-infrastructure-aged-gmail/ 301
 /p/scaling-email-infrastructure-aged-gmail/ https://aimarket.win/en/p/scaling-email-infrastructure-aged-gmail/ 301
+
+# === Retired Thin Stub Articles -> Indexable Pillar / Hub Pages (Strict 1-Hop 301) ===
+/vi/p/chien-luoc-thanh-khoan-xauusd-btc-smc /vi/p/smc-la-gi-smart-money-concept/ 301
+/vi/p/chien-luoc-thanh-khoan-xauusd-btc-smc/ /vi/p/smc-la-gi-smart-money-concept/ 301
+/vi/p/diem-tin-thi-truong-vang-ai-247 /vi/tin-tuc-thi-truong-tai-chinh/ 301
+/vi/p/diem-tin-thi-truong-vang-ai-247/ /vi/tin-tuc-thi-truong-tai-chinh/ 301
+/p/smc-liquidity-hunt-order-block-strategy /p/what-is-smc-smart-money-concepts-guide/ 301
+/p/smc-liquidity-hunt-order-block-strategy/ /p/what-is-smc-smart-money-concepts-guide/ 301
+/p/market-pulse-gold-ai-breakthroughs /financial-news/ 301
+/p/market-pulse-gold-ai-breakthroughs/ /financial-news/ 301
+/p/gold-xauusd-liquidity-traps-smart-money-order-blocks /p/what-is-smc-smart-money-concepts-guide/ 301
+/p/gold-xauusd-liquidity-traps-smart-money-order-blocks/ /p/what-is-smc-smart-money-concepts-guide/ 301
+/p/identifying-valid-order-blocks-fvg-1-3-rr-setups /p/what-is-smc-smart-money-concepts-guide/ 301
+/p/identifying-valid-order-blocks-fvg-1-3-rr-setups/ /p/what-is-smc-smart-money-concepts-guide/ 301
+/p/ultra-low-latency-vps-mt5-ping-gold-liquidity-ea /automated-bot-trading/ 301
+/p/ultra-low-latency-vps-mt5-ping-gold-liquidity-ea/ /automated-bot-trading/ 301
+/p/optimizing-vps-pu-prime-asic-sub-5ms-execution /automated-bot-trading/ 301
+/p/optimizing-vps-pu-prime-asic-sub-5ms-execution/ /automated-bot-trading/ 301
+/p/quantitative-risk-management-kelly-vs-fixed-fractional /position-size-drawdown-calculator/ 301
+/p/quantitative-risk-management-kelly-vs-fixed-fractional/ /position-size-drawdown-calculator/ 301
