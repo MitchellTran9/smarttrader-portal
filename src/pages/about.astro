@@ -1,38 +1,29 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { buildOrganizationSchema, ORG_ID } from '../lib/schema.js';
 
-const aboutJsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'AboutPage',
-    '@id': 'https://smarttrader.vip/about/#webpage',
-    url: 'https://smarttrader.vip/about/',
-    name: 'About Mitch Capital Global & Audit | Smart Trader VIP',
-    inLanguage: 'en-US',
-    isPartOf: { '@id': 'https://smarttrader.vip/#website' }
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    '@id': 'https://smarttrader.vip/#organization',
-    name: 'Mitch Capital Global',
-    alternateName: 'MCGCHANNEL',
-    url: 'https://smarttrader.vip/about/#author',
-    sameAs: [
-      'https://www.myfxbook.com/members/MCGCHANNEL/nopainnogain/12367128/Ik7eswtbZxtfyb3I3XkG',
-      'https://t.me/channelmcg',
-      'https://t.me/willrichus'
-    ]
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://smarttrader.vip/' },
-      { '@type': 'ListItem', position: 2, name: 'About', item: 'https://smarttrader.vip/about/' }
-    ]
-  }
-];
+const aboutJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'AboutPage',
+      '@id': 'https://smarttrader.vip/about/#webpage',
+      url: 'https://smarttrader.vip/about/',
+      name: 'About Mitch Capital Global & Audit | Smart Trader VIP',
+      inLanguage: 'en-US',
+      isPartOf: { '@id': 'https://smarttrader.vip/#website' },
+      mainEntity: { '@id': ORG_ID }
+    },
+    buildOrganizationSchema('en'),
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://smarttrader.vip/' },
+        { '@type': 'ListItem', position: 2, name: 'About', item: 'https://smarttrader.vip/about/' }
+      ]
+    }
+  ]
+};
 ---
 
 <Layout

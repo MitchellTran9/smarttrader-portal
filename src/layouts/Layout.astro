@@ -93,8 +93,14 @@ const navItems = isVi
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Smart Trader VIP RSS Feed" href="/rss.xml" />
+    <link rel="alternate" type="text/plain" title="Smart Trader VIP LLMs Guide" href="/llms.txt" />
     {!noindex && <link rel="canonical" href={canonicalURL} />}
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    {noindex ? (
+      <meta name="robots" content="noindex, follow" />
+    ) : (
+      <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    )}
     {shouldEmitHreflang && (
       <>
         <link rel="alternate" hreflang="en" href={enHreflangUrl} />

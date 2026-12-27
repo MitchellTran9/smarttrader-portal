@@ -4,6 +4,7 @@ import TradingTerminalSidebar from '../../components/TradingTerminalSidebar.astr
 import AdSlot from '../../components/AdSlot.astro';
 import { getPublishedArticles, getCategoryUrl, getCategoryLabel } from '../../lib/notion.js';
 import { getSponsoredSpotlightItems } from '../../data/adInventory.js';
+import { buildOrganizationSchema, buildWebsiteSchema } from '../../lib/schema.js';
 
 const sponsoredItems = getSponsoredSpotlightItems('vi');
 
@@ -19,34 +20,13 @@ const freshAna = rawAna.filter((a) => !featuredSlugs.has(a.slug));
 const financeNews = (freshFin.length >= 4 ? freshFin : [...freshFin, ...rawFin.filter((a) => featuredSlugs.has(a.slug))]).slice(0, 4);
 const analysisArticles = (freshAna.length >= 4 ? freshAna : [...freshAna, ...rawAna.filter((a) => featuredSlugs.has(a.slug))]).slice(0, 4);
 
-const homeJsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    '@id': 'https://smarttrader.vip/#organization',
-    name: 'Smart Trader VIP - Mitch Capital Global',
-    alternateName: 'MCGCHANNEL',
-    url: 'https://smarttrader.vip/vi/',
-    logo: {
-      '@type': 'ImageObject',
-      url: 'https://smarttrader.vip/banner.jpg'
-    },
-    sameAs: [
-      'https://www.myfxbook.com/members/MCGCHANNEL/nopainnogain/12367128/Ik7eswtbZxtfyb3I3XkG',
-      'https://t.me/channelmcg',
-      'https://t.me/willrichus'
-    ]
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    '@id': 'https://smarttrader.vip/vi/#website',
-    url: 'https://smarttrader.vip/vi/',
-    name: 'Smart Trader VIP (Tiếng Việt)',
-    inLanguage: 'vi-VN',
-    publisher: { '@id': 'https://smarttrader.vip/#organization' }
-  }
-];
+const homeJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildOrganizationSchema('vi'),
+    buildWebsiteSchema('vi')
+  ]
+};
 ---
 
 <Layout
