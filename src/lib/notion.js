@@ -410,29 +410,25 @@ export async function getPublishedArticles(category = null, lang = 'EN') {
   return result;
 }
 
-export async function getArticleBlocks(pageId) {
-  if (cachedBlocksMap.has(pageId)) {
-    return cachedBlocksMap.get(pageId);
-  }
-
-  const allBlocks = [];
+async function fetchChildBlocks(blockId) {
+  const children = [];
   let startCursor = undefined;
 
   while (true) {
     const cursorParam = startCursor ? `&start_cursor=${encodeURIComponent(startCursor)}` : '';
     const res = await notionFetchWithRetry(
-      `https://api.notion.com/v1/blocks/${pageId}/children?page_size=100${cursorParam}`,
+      `https://api.notion.com/v1/blocks/${blockId}/children?page_size=100${cursorParam}`,
       { headers: NOTION_HEADERS }
     );
 
     if (!res.ok) {
       const errText = await res.text();
-      throw new Error(`[Notion API] Blocks fetch failed for ${pageId}: ${res.status} ${errText}`);
+      throw new Error(`[Notion API] Blocks fetch failed for ${blockId}: ${res.status} ${errText}`);
     }
 
     const data = await res.json();
     if (Array.isArray(data.results)) {
-      allBlocks.push(...data.results);
+      children.push(...data.results);
     }
     if (data.has_more && data.next_cursor) {
       startCursor = data.next_cursor;
@@ -441,7 +437,32 @@ export async function getArticleBlocks(pageId) {
     }
   }
 
+  return children;
+}
+
+export async function getArticleBlocks(pageId) {
+  if (cachedBlocksMap.has(pageId)) {
+    return cachedBlocksMap.get(pageId);
+  }
+
+  const allBlocks = await fetchChildBlocks(pageId);
   const cleaned = cleanArticleBlocks(allBlocks);
+
+  // Hydrate Notion table_row children so comparison tables render as semantic HTML <table>
+  for (const block of cleaned) {
+    if (block.type === 'table' && block.has_children) {
+      try {
+        const rows = await fetchChildBlocks(block.id);
+        block.table = {
+          ...(block.table || {}),
+          rows: rows.filter((r) => r.type === 'table_row')
+        };
+      } catch (err) {
+        console.warn(`[Notion API] Skipping table rows for ${block.id}:`, err?.message || err);
+      }
+    }
+  }
+
   cachedBlocksMap.set(pageId, cleaned);
   return cleaned;
 }
@@ -461,16 +482,34 @@ export async function getArticleBySlug(slug, articleSummary = null, lang = null)
   };
 }
 
-export function estimateReadingTimeMinutes(blocks) {
-  if (!Array.isArray(blocks) || blocks.length === 0) return 3;
+export function countArticleWords(blocks) {
+  if (!Array.isArray(blocks) || blocks.length === 0) return 0;
   let words = 0;
   for (const b of blocks) {
+    if (b?.type === 'table' && Array.isArray(b.table?.rows)) {
+      for (const row of b.table.rows) {
+        const cells = row?.table_row?.cells || [];
+        for (const cell of cells) {
+          if (Array.isArray(cell)) {
+            const txt = cell.map((t) => t.plain_text || '').join(' ').trim();
+            if (txt) words += txt.split(/\s+/).length;
+          }
+        }
+      }
+      continue;
+    }
     const rich = b?.[b.type]?.rich_text;
     if (Array.isArray(rich)) {
       const txt = rich.map((t) => t.plain_text || '').join(' ').trim();
       if (txt) words += txt.split(/\s+/).length;
     }
   }
+  return words;
+}
+
+export function estimateReadingTimeMinutes(blocks) {
+  const words = countArticleWords(blocks);
+  if (words === 0) return 3;
   return Math.max(2, Math.round(words / 220));
 }
 
@@ -614,6 +653,51 @@ export function renderRichText(richTextArray, options = {}) {
   }).join('');
 }
 
+function slugifyHeading(richTextArray) {
+  if (!Array.isArray(richTextArray)) return '';
+  const raw = richTextArray.map((t) => t.plain_text || '').join(' ').trim();
+  if (!raw) return '';
+  return raw
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'd')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 64);
+}
+
+function renderTableBlock(block, options = {}) {
+  const rows = block?.table?.rows;
+  if (!Array.isArray(rows) || rows.length === 0) return '';
+  const hasColHeader = block.table?.has_column_header !== false;
+  const headerRows = hasColHeader ? [rows[0]] : [];
+  const bodyRows = hasColHeader ? rows.slice(1) : rows;
+
+  const renderCells = (cells, cellTag) =>
+    (cells || [])
+      .map((cell) => {
+        const html = renderRichText(cell, options) || '—';
+        if (cellTag === 'th') {
+          return `<th scope="col" class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-amber-300 bg-slate-900/90 border-b border-slate-700">${html}</th>`;
+        }
+        return `<td class="px-4 py-3 text-sm text-slate-300 border-b border-slate-800/80 align-top">${html}</td>`;
+      })
+      .join('');
+
+  const thead = headerRows.length
+    ? `<thead><tr>${renderCells(headerRows[0]?.table_row?.cells, 'th')}</tr></thead>`
+    : '';
+  const tbody = bodyRows.length
+    ? `<tbody class="divide-y divide-slate-800/60">${bodyRows
+        .map((r) => `<tr class="hover:bg-slate-900/40 transition-colors">${renderCells(r?.table_row?.cells, 'td')}</tr>`)
+        .join('')}</tbody>`
+    : '';
+
+  return `<div class="my-8 overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/60 shadow-lg"><table class="min-w-full border-collapse text-left">${thead}${tbody}</table></div>`;
+}
+
 export function renderBlockToHtml(block, options = {}) {
   if (isMetadataBlock(block)) {
     return '';
@@ -625,16 +709,27 @@ export function renderBlockToHtml(block, options = {}) {
       const pText = renderRichText(block.paragraph?.rich_text, options);
       return pText ? `<p class="mb-5 text-slate-300 leading-relaxed text-base">${pText}</p>` : '';
     }
-    case 'heading_1':
-      return `<h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-10 mb-4 border-b border-slate-800 pb-3">${renderRichText(block.heading_1?.rich_text, options)}</h2>`;
-    case 'heading_2':
-      return `<h2 class="text-xl sm:text-2xl font-bold mt-8 mb-3 bg-gradient-to-r from-amber-400 to-cyan-300 bg-clip-text text-transparent">${renderRichText(block.heading_2?.rich_text, options)}</h2>`;
-    case 'heading_3':
-      return `<h3 class="text-lg sm:text-xl font-bold text-amber-300 mt-6 mb-2">${renderRichText(block.heading_3?.rich_text, options)}</h3>`;
+    case 'heading_1': {
+      const hid = slugifyHeading(block.heading_1?.rich_text);
+      const idAttr = hid ? ` id="${hid}"` : '';
+      return `<h2${idAttr} class="text-2xl sm:text-3xl font-extrabold text-white mt-10 mb-4 border-b border-slate-800 pb-3 scroll-mt-24">${renderRichText(block.heading_1?.rich_text, options)}</h2>`;
+    }
+    case 'heading_2': {
+      const hid = slugifyHeading(block.heading_2?.rich_text);
+      const idAttr = hid ? ` id="${hid}"` : '';
+      return `<h2${idAttr} class="text-xl sm:text-2xl font-bold mt-8 mb-3 bg-gradient-to-r from-amber-400 to-cyan-300 bg-clip-text text-transparent scroll-mt-24">${renderRichText(block.heading_2?.rich_text, options)}</h2>`;
+    }
+    case 'heading_3': {
+      const hid = slugifyHeading(block.heading_3?.rich_text);
+      const idAttr = hid ? ` id="${hid}"` : '';
+      return `<h3${idAttr} class="text-lg sm:text-xl font-bold text-amber-300 mt-6 mb-2 scroll-mt-24">${renderRichText(block.heading_3?.rich_text, options)}</h3>`;
+    }
     case 'bulleted_list_item':
-      return `<li class="ml-6 list-disc text-slate-300 mb-2.5 leading-relaxed">${renderRichText(block.bulleted_list_item?.rich_text, options)}</li>`;
+      return `<li class="text-slate-300 leading-relaxed">${renderRichText(block.bulleted_list_item?.rich_text, options)}</li>`;
     case 'numbered_list_item':
-      return `<li class="ml-6 list-decimal text-slate-300 mb-2.5 leading-relaxed">${renderRichText(block.numbered_list_item?.rich_text, options)}</li>`;
+      return `<li class="text-slate-300 leading-relaxed">${renderRichText(block.numbered_list_item?.rich_text, options)}</li>`;
+    case 'table':
+      return renderTableBlock(block, options);
     case 'callout': {
       const icon = block.callout?.icon?.emoji || '💡';
       return `<div class="p-5 my-6 bg-slate-900/90 border border-amber-500/30 rounded-2xl text-slate-200 flex items-start space-x-3.5 shadow-lg"><span class="text-2xl leading-none">${icon}</span><div class="text-sm sm:text-base leading-relaxed">${renderRichText(block.callout?.rich_text, options)}</div></div>`;
@@ -656,6 +751,44 @@ export function renderBlockToHtml(block, options = {}) {
     default:
       return '';
   }
+}
+
+export function renderBlocksToHtml(blocks, options = {}) {
+  if (!Array.isArray(blocks) || blocks.length === 0) return '';
+  const chunks = [];
+  let openListTag = null;
+
+  const closeList = () => {
+    if (openListTag) {
+      chunks.push(`</${openListTag}>`);
+      openListTag = null;
+    }
+  };
+
+  for (const block of blocks) {
+    if (!block || isMetadataBlock(block)) continue;
+    if (block.type === 'bulleted_list_item') {
+      if (openListTag !== 'ul') {
+        closeList();
+        chunks.push('<ul class="my-5 space-y-2.5 list-disc pl-6 text-slate-300">');
+        openListTag = 'ul';
+      }
+      chunks.push(renderBlockToHtml(block, options));
+    } else if (block.type === 'numbered_list_item') {
+      if (openListTag !== 'ol') {
+        closeList();
+        chunks.push('<ol class="my-5 space-y-2.5 list-decimal pl-6 text-slate-300">');
+        openListTag = 'ol';
+      }
+      chunks.push(renderBlockToHtml(block, options));
+    } else {
+      closeList();
+      const html = renderBlockToHtml(block, options);
+      if (html) chunks.push(html);
+    }
+  }
+  closeList();
+  return chunks.join('\n');
 }
 
 export function splitBlocksForMidCta(blocks) {

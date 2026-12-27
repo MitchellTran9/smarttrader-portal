@@ -9,10 +9,12 @@ import {
   getArticleBySlug,
   getCategoryUrl,
   getCategoryLabel,
-  renderBlockToHtml,
+  renderBlocksToHtml,
+  countArticleWords,
   estimateReadingTimeMinutes,
   splitBlocksForMidCta
 } from '../../lib/notion.js';
+import { buildArticleGraph } from '../../lib/schema.js';
 
 export async function getStaticPaths() {
   const articles = await getPublishedArticles(null, 'EN');
@@ -68,8 +70,11 @@ if (!article) {
 
 const categoryUrl = getCategoryUrl(article.category, 'EN');
 const categoryLabel = getCategoryLabel(article.category, 'EN');
+const wordCount = countArticleWords(article.blocks);
 const readingMinutes = estimateReadingTimeMinutes(article.blocks);
 const { beforeBlocks, afterBlocks } = splitBlocksForMidCta(article.blocks);
+const beforeHtml = renderBlocksToHtml(beforeBlocks, { lang: 'EN' });
+const afterHtml = renderBlocksToHtml(afterBlocks, { lang: 'EN' });
 const isQuarantined = QUARANTINED_SLUGS.has(article.slug);
 const alternateUrl = article.alternateSlug
   ? `/vi/p/${article.alternateSlug}/`
@@ -97,51 +102,17 @@ const dateModifiedIso = article.dateModified ? `${article.dateModified}T08:00:00
 
 const isComparisonOrReview = /\bvs\b|compare|comparison|review|top\b/i.test(article.title || '');
 
-const articleJsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    '@id': `${canonicalArticleUrl}#article`,
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': canonicalArticleUrl
-    },
-    headline: article.title,
-    description: article.summary || article.title,
-    image: [absoluteImage],
-    datePublished: datePublishedIso,
-    dateModified: dateModifiedIso,
-    inLanguage: 'en-US',
-    author: {
-      '@type': 'Organization',
-      name: 'Mitch Capital Global',
-      alternateName: 'MCGCHANNEL',
-      url: 'https://smarttrader.vip/about/#author',
-      sameAs: [
-        'https://www.myfxbook.com/members/MCGCHANNEL/nopainnogain/12367128/Ik7eswtbZxtfyb3I3XkG',
-        'https://t.me/channelmcg'
-      ]
-    },
-    publisher: {
-      '@type': 'Organization',
-      '@id': 'https://smarttrader.vip/#organization',
-      name: 'Smart Trader VIP',
-      logo: {
-        '@type': 'ImageObject',
-        url: 'https://smarttrader.vip/banner.jpg'
-      }
-    }
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://smarttrader.vip/' },
-      { '@type': 'ListItem', position: 2, name: categoryLabel, item: `https://smarttrader.vip${categoryUrl}` },
-      { '@type': 'ListItem', position: 3, name: article.title, item: canonicalArticleUrl }
-    ]
-  }
-];
+const articleJsonLd = buildArticleGraph({
+  article,
+  lang: 'en',
+  canonicalUrl: canonicalArticleUrl,
+  categoryLabel,
+  categoryUrl,
+  absoluteImage,
+  datePublishedIso,
+  dateModifiedIso,
+  wordCount
+});
 ---
 
 <Layout
@@ -225,18 +196,14 @@ const articleJsonLd = [
         </header>
 
         <div class="prose prose-invert max-w-none text-slate-300 text-base leading-relaxed">
-          {beforeBlocks.map((block) => (
-            <Fragment set:html={renderBlockToHtml(block, { lang: 'EN' })} />
-          ))}
+          <Fragment set:html={beforeHtml} />
         </div>
 
         {afterBlocks.length > 0 && (
           <>
             <AdSlot placement="article-mid" lang="en" contextText={`${article.title} ${article.category}`} />
             <div class="prose prose-invert max-w-none text-slate-300 text-base leading-relaxed">
-              {afterBlocks.map((block) => (
-                <Fragment set:html={renderBlockToHtml(block, { lang: 'EN' })} />
-              ))}
+              <Fragment set:html={afterHtml} />
             </div>
           </>
         )}

@@ -1,38 +1,29 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import { buildOrganizationSchema, ORG_ID } from '../../lib/schema.js';
 
-const aboutJsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'AboutPage',
-    '@id': 'https://smarttrader.vip/vi/about/#webpage',
-    url: 'https://smarttrader.vip/vi/about/',
-    name: 'Giới Thiệu Mitch Capital Global & Kiểm Chứng | Smart Trader VIP',
-    inLanguage: 'vi-VN',
-    isPartOf: { '@id': 'https://smarttrader.vip/vi/#website' }
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    '@id': 'https://smarttrader.vip/#organization',
-    name: 'Mitch Capital Global',
-    alternateName: 'MCGCHANNEL',
-    url: 'https://smarttrader.vip/vi/about/#tac-gia',
-    sameAs: [
-      'https://www.myfxbook.com/members/MCGCHANNEL/nopainnogain/12367128/Ik7eswtbZxtfyb3I3XkG',
-      'https://t.me/channelmcg',
-      'https://t.me/willrichus'
-    ]
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://smarttrader.vip/vi/' },
-      { '@type': 'ListItem', position: 2, name: 'Giới Thiệu', item: 'https://smarttrader.vip/vi/about/' }
-    ]
-  }
-];
+const aboutJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'AboutPage',
+      '@id': 'https://smarttrader.vip/vi/about/#webpage',
+      url: 'https://smarttrader.vip/vi/about/',
+      name: 'Giới Thiệu Mitch Capital Global & Kiểm Chứng | Smart Trader VIP',
+      inLanguage: 'vi-VN',
+      isPartOf: { '@id': 'https://smarttrader.vip/vi/#website' },
+      mainEntity: { '@id': ORG_ID }
+    },
+    buildOrganizationSchema('vi'),
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://smarttrader.vip/vi/' },
+        { '@type': 'ListItem', position: 2, name: 'Giới Thiệu', item: 'https://smarttrader.vip/vi/about/' }
+      ]
+    }
+  ]
+};
 ---
 
 <Layout
